@@ -55,6 +55,8 @@ jobs:
       - uses: actions/checkout@v4
       # El panel regenera index.html, privacidad.html y css/contenido.css, y guarda las fotos
       # en assets/img/propiedades/. Se excluyen para no pisar lo publicado desde el panel.
+      # El .htaccess raíz tampoco se sube: en cPanel contiene el bloque de Passenger que enlaza
+      # el dominio con la app Node, y sobrescribirlo deja /api/ sin servicio (404).
       - name: Definir exclusiones
         id: excl
         env:
@@ -62,7 +64,7 @@ jobs:
         run: |
           {
             echo 'lista<<EOF'
-            printf '%s\n' '**/.git*' '**/.git*/**' '**/.DS_Store' 'README.md' '_headers'
+            printf '%s\n' '**/.git*' '**/.git*/**' '**/.DS_Store' 'README.md' '_headers' '.htaccess'
             if [ "$INCLUIR" != "true" ]; then
               printf '%s\n' 'index.html' 'privacidad.html' 'css/contenido.css' 'assets/img/propiedades/**'
             fi

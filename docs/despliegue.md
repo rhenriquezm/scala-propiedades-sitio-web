@@ -16,6 +16,8 @@ Sitio: `index.html`, `privacidad.html`, `css/contenido.css` y `assets/img/propie
 regenera/guarda el servidor Node desde el panel. Los cambios de diseño van en
 `servidor/plantillas/` y se reflejan al reiniciar la app.
 
+`.htaccess` (raíz de `public_html/`): lo administra cPanel (bloque de Passenger de la app Node). Si cambias `sitio/.htaccess`, copia las reglas a mano debajo de ese bloque. El de `admin/` sí se despliega.
+
 Servidor: `.env`, `datos/`, `pruebas/`, `node_modules/`, `README.md`.
 
 > **Primera vez** (o para restaurar): Actions → Deploy → *Run workflow* → objetivo `ambos` y marca
