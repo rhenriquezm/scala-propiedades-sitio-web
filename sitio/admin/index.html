@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administración de propiedades | Scala Propiedades</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="panel-admin">
+  <aside class="lateral">
+    <div class="lateral-marca">
+      <img src="../assets/img/logo-escalera.png" alt="" width="213" height="240">
+      <span><strong>SCALA</strong><small>Administración</small></span>
+    </div>
+    <nav aria-label="Administración">
+      <a class="lateral-item" href="index.html" aria-current="page">Propiedades</a>
+      <a class="lateral-item" href="contenido.html">Contenido</a>
+      <a class="lateral-item" href="usuarios.html">Usuarios</a>
+      <a class="lateral-item" href="../index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" class="lateral-item" data-salir>Cerrar sesión</button>
+    </nav>
+  </aside>
+
+  <main class="principal">
+    <header class="barra">
+      <div>
+        <h1>Propiedades</h1>
+        <p id="estado-borrador" role="status"></p>
+      </div>
+      <div class="barra-acciones">
+        <a class="boton boton-contorno solo-movil" href="contenido.html">Contenido</a>
+        <a class="boton boton-contorno solo-movil" href="usuarios.html">Usuarios</a>
+        <button type="button" class="boton boton-contorno solo-movil" data-salir>Cerrar sesión</button>
+        <button type="button" class="boton boton-primario" id="nueva">＋ Nueva propiedad</button>
+      </div>
+    </header>
+
+    <ul class="cifras">
+      <li><strong id="c-total">0</strong><span>Publicaciones</span></li>
+      <li><strong id="c-venta">0</strong><span>En venta</span></li>
+      <li><strong id="c-arriendo">0</strong><span>En arriendo</span></li>
+      <li class="cifra-alerta"><strong id="c-sinfoto">0</strong><span>Sin fotos ni video</span></li>
+    </ul>
+
+    <section class="listado" aria-label="Listado de propiedades">
+      <div class="herramientas">
+        <input type="search" id="buscar" placeholder="Buscar por título o sector" aria-label="Buscar">
+        <select id="f-operacion" aria-label="Operación"><option value="">Toda operación</option><option value="venta">Venta</option><option value="arriendo">Arriendo</option></select>
+        <select id="f-tipo" aria-label="Tipo"><option value="">Todo tipo</option><option value="departamento">Departamento</option><option value="casa">Casa</option><option value="terreno">Terreno</option><option value="parcela">Parcela</option></select>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Propiedad</th><th scope="col">Tipo</th><th scope="col">Operación</th><th scope="col">Precio</th><th scope="col">Material</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <p class="sin-resultados" id="sin-resultados" hidden>No hay propiedades con esos filtros.</p>
+    </section>
+  </main>
+
+  <dialog class="cajon" id="editor" aria-labelledby="editor-titulo">
+    <form id="formulario-propiedad" novalidate>
+      <header class="cajon-cabecera">
+        <h2 id="editor-titulo">Nueva propiedad</h2>
+        <button type="button" class="icono" data-cerrar aria-label="Cerrar">×</button>
+      </header>
+      <div class="cajon-cuerpo">
+        <fieldset>
+          <legend>Publicación</legend>
+          <div class="campos">
+            <label>Operación *<select name="operacion"><option value="venta">Venta</option><option value="arriendo">Arriendo</option></select></label>
+            <label>Tipo *<select name="tipo"><option value="departamento">Departamento</option><option value="casa">Casa</option><option value="terreno">Terreno</option><option value="parcela">Parcela</option></select></label>
+            <label class="ancho">Título *<input name="titulo" maxlength="90" required placeholder="Ej: Casa en Sector Rauquén"></label>
+            <label>Precio en pesos *<input name="precio" inputmode="numeric" maxlength="17" required placeholder="85.000.000"></label>
+            <label>Valor en UF<input name="uf" inputmode="numeric" maxlength="9" placeholder="Opcional"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Ubicación</legend>
+          <div class="campos">
+            <label>Sector o comuna *<input name="ubicacion" maxlength="70" required placeholder="Ej: Curicó"></label>
+            <label>Dirección<input name="direccion" maxlength="90"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Características</legend>
+          <div class="campos tres">
+            <label>Superficie<input name="superficie" maxlength="20" placeholder="Ej: 60 m²"></label>
+            <label>Dormitorios<input name="dormitorios" type="number" min="0" max="30"></label>
+            <label>Baños<input name="banos" type="number" min="0" max="30"></label>
+          </div>
+          <p class="subtitulo">Otros datos de la ficha</p>
+          <div id="datos"></div>
+          <button type="button" class="enlace" id="agregar-dato">＋ Agregar dato</button>
+        </fieldset>
+        <fieldset>
+          <legend>Fotos y video</legend>
+          <label class="soltar" id="soltar">
+            <input type="file" id="archivos" accept="image/jpeg,image/png,image/webp" multiple class="oculto">
+            <strong>Arrastra fotos aquí o haz clic para elegirlas</strong>
+            <span>JPG, PNG o WebP. Se reducen automáticamente. La primera es la portada.</span>
+          </label>
+          <ul class="fotos" id="fotos"></ul>
+          <label>Enlace de YouTube<input name="video" maxlength="120" placeholder="https://youtube.com/shorts/…"></label>
+          <label class="casilla"><input type="checkbox" name="nopermite"> YouTube no permite reproducir este video dentro del sitio</label>
+        </fieldset>
+      </div>
+      <footer class="cajon-pie">
+        <p id="error" role="alert"></p>
+        <button type="button" class="boton boton-contorno" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton boton-primario">Guardar propiedad</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="aviso-dialogo" id="confirmar" aria-labelledby="confirmar-titulo">
+    <h2 id="confirmar-titulo"></h2>
+    <p id="confirmar-texto"></p>
+    <div class="acciones">
+      <button type="button" class="boton boton-contorno" id="confirmar-no">Cancelar</button>
+      <button type="button" class="boton boton-primario" id="confirmar-si"></button>
+    </div>
+  </dialog>
+
+  <script src="aviso.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

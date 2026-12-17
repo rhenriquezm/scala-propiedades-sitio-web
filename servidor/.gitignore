@@ -1,0 +1,4 @@
+datos/
+.env
+node_modules/
+error-arranque.log

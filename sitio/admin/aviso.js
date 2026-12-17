@@ -1,0 +1,65 @@
+// Común a todas las pantallas del panel: perfil, franja de mantenimiento y avisos emergentes.
+// avisar("Guardado") o avisar("Falló", true).
+(function () {
+  "use strict";
+
+  // El contenedor existe desde el inicio para que los lectores de pantalla anuncien lo que llega.
+  var caja = document.createElement("div");
+  caja.className = "avisos";
+  caja.setAttribute("role", "status");
+  document.body.appendChild(caja);
+  var reloj;
+
+  // Mientras el sitio está oculto, todas las pantallas del panel lo recuerdan.
+  var franja = document.createElement("div");
+  franja.className = "franja-mantenimiento";
+  franja.hidden = true;
+  franja.innerHTML = '<strong>Sitio en mantenimiento.</strong> <span>Los visitantes no lo ven.</span> <a href="/vista-previa" target="_blank" rel="noopener">Ver vista previa</a>';
+  var principal = document.querySelector(".principal");
+  principal.insertBefore(franja, principal.firstChild);
+  window.marcarMantenimiento = function (activo) { franja.hidden = !activo; };
+  fetch("/api/contenido").then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (r) { if (r) window.marcarMantenimiento(r.contenido.mantenimiento.activo); })
+    .catch(function () {});
+
+  // Quién está dentro, arriba a la derecha. Lleva a la sección de cuentas.
+  var perfil = document.createElement("a");
+  perfil.className = "perfil";
+  perfil.href = "usuarios.html";
+  perfil.hidden = true;
+  perfil.innerHTML = '<span class="perfil-texto"><strong></strong><small></small></span><span class="perfil-foto" aria-hidden="true"></span>';
+  principal.insertBefore(perfil, principal.firstChild);
+
+  window.actualizarPerfil = function () {
+    return fetch("/api/sesion").then(function (r) { return r.ok ? r.json() : null; }).then(function (u) {
+      if (!u) return;
+      var nombre = ((u.nombre || "") + " " + (u.apellido || "")).trim() || u.usuario;
+      perfil.querySelector("strong").textContent = nombre;
+      perfil.querySelector("small").textContent = u.cargo || (u.nombre ? "Administrador" : "Completa tus datos");
+      perfil.querySelector(".perfil-foto").textContent = nombre.normalize("NFD").replace(/\p{M}/gu, "")
+        .split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join("").toUpperCase();
+      perfil.hidden = false;
+    }).catch(function () {});
+  };
+  window.actualizarPerfil();
+
+  window.avisar = function (mensaje, error) {
+    var aviso = document.createElement("div");
+    aviso.className = "aviso-flotante" + (error ? " error" : "");
+    var marca = document.createElement("b");
+    marca.textContent = error ? "!" : "✓";
+    marca.setAttribute("aria-hidden", "true");
+    var texto = document.createElement("span");
+    texto.textContent = mensaje;
+    var cerrar = document.createElement("button");
+    cerrar.type = "button";
+    cerrar.textContent = "×";
+    cerrar.setAttribute("aria-label", "Cerrar aviso");
+    cerrar.addEventListener("click", function () { aviso.remove(); });
+    aviso.append(marca, texto, cerrar);
+    caja.replaceChildren(aviso);
+    clearTimeout(reloj);
+    // Los errores se quedan hasta que se cierran.
+    if (!error) reloj = setTimeout(function () { aviso.remove(); }, 5000);
+  };
+})();

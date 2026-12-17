@@ -1,0 +1,353 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { crearApp } from '../src/app.js';
+
+// Servidor de correo de mentira: guarda lo que recibe.
+const recibidos = [];
+const smtp = net.createServer((socket) => {
+  let datos = null;
+  socket.write('220 prueba\r\n');
+  socket.on('data', (trozo) => {
+    const texto = trozo.toString('utf8');
+    if (datos !== null) {
+      datos += texto;
+      if (!datos.endsWith('\r\n.\r\n')) return;
+      recibidos.push(datos);
+      datos = null;
+      socket.write('250 ok\r\n');
+    } else if (/^DATA/i.test(texto)) {
+      datos = '';
+      socket.write('354 sigue\r\n');
+    } else socket.write(/^QUIT/i.test(texto) ? '221 chao\r\n' : '250 ok\r\n');
+  });
+});
+
+const sitioReal = fileURLToPath(new URL('../../sitio', import.meta.url));
+const CLAVE = 'clave-de-prueba-123';
+let base, servidor, cerrar, temporal, sitio, cookie, csrf;
+
+// Con PRUEBA_BD=nombre (base desechable) las mismas pruebas corren sobre MySQL.
+const bd = process.env.PRUEBA_BD
+  ? { servidor: '127.0.0.1', puerto: Number(process.env.PRUEBA_BD_PUERTO), nombre: process.env.PRUEBA_BD, usuario: process.env.PRUEBA_BD_USUARIO, clave: process.env.PRUEBA_BD_CLAVE, socket: process.env.PRUEBA_BD_SOCKET }
+  : null;
+
+// Las pruebas trabajan sobre una copia: nunca tocan el sitio ni los datos reales.
+before(async () => {
+  temporal = await fs.mkdtemp(path.join(os.tmpdir(), 'scala-'));
+  sitio = path.join(temporal, 'sitio');
+  await fs.cp(sitioReal, sitio, { recursive: true });
+  await new Promise((ok) => smtp.listen(0, '127.0.0.1', ok));
+  const app = await crearApp({ smtp: { servidor: '127.0.0.1', puerto: smtp.address().port }, sitio, datos: path.join(temporal, 'datos'), https: false, confiarProxy: false, usuario: 'prueba', clave: CLAVE, bd }, () => {});
+  cerrar = app.cerrar;
+  servidor = app.servidor;
+  await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+  base = `http://127.0.0.1:${servidor.address().port}`;
+});
+
+after(async () => {
+  servidor.closeAllConnections();
+  servidor.close();
+  await cerrar();
+  smtp.close();
+  await fs.rm(temporal, { recursive: true, force: true });
+});
+
+const pedir = (ruta, { method = 'GET', body, headers = {} } = {}) =>
+  fetch(base + ruta, {
+    method,
+    redirect: 'manual',
+    headers: { ...(cookie && { Cookie: cookie }), ...(csrf && { 'X-CSRF-Token': csrf }), ...(body && { 'Content-Type': 'application/json' }), ...headers },
+    body: body && (Buffer.isBuffer(body) ? body : JSON.stringify(body)),
+  });
+const entrar = (usuario, clave) => pedir('/api/login', { method: 'POST', body: { usuario, clave } });
+const catalogo = async () => (await pedir('/api/propiedades')).json();
+
+describe('sin sesión', () => {
+  test('la API y el panel están protegidos', async () => {
+    for (const ruta of ['/api/propiedades', '/api/sesion']) assert.equal((await pedir(ruta)).status, 401);
+    for (const ruta of ['/admin/', '/admin/index.html', '/ADMIN/INDEX.HTML', '/%61dmin/index.html', '/js/../admin/index.html']) {
+      const r = await pedir(ruta);
+      assert.ok([302, 404].includes(r.status), `${ruta} respondió ${r.status}`);
+    }
+    assert.equal((await pedir('/admin/login.html')).status, 200);
+  });
+
+  test('no se sirven archivos privados ni se puede salir del sitio', async () => {
+    for (const ruta of ['/.htaccess', '/_headers', '/README.md', '/%2e%2e/servidor/package.json', '/..%2f..%2fservidor%2fpackage.json', '/admin/.htaccess']) {
+      assert.equal((await pedir(ruta)).status, 404, ruta);
+    }
+  });
+
+  test('el catálogo público se lee sin sesión y no se puede modificar', async () => {
+    const r = await pedir('/api/publico/propiedades');
+    assert.equal(r.status, 200);
+    assert.deepEqual(Object.keys(await r.json()), ['propiedades']);
+    const igual = await pedir('/api/publico/propiedades', { headers: { 'If-None-Match': r.headers.get('etag') } });
+    assert.equal(igual.status, 304);
+    assert.equal((await pedir('/api/publico/propiedades', { method: 'PUT', body: {} })).status, 405);
+    assert.equal((await pedir('/api/propiedades')).status, 401);
+  });
+
+  test('el sitio público responde con cabeceras de seguridad', async () => {
+    const r = await pedir('/');
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-security-policy'), /connect-src 'self'/);
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  });
+});
+
+describe('inicio de sesión', () => {
+  test('rechaza credenciales erróneas y bloquea la fuerza bruta', async () => {
+    for (let i = 0; i < 5; i++) assert.equal((await entrar('intruso', 'x')).status, 401);
+    assert.equal((await entrar('intruso', 'x')).status, 429);
+  });
+
+  test('rechaza peticiones desde otro origen', async () => {
+    const r = await pedir('/api/login', { method: 'POST', body: { usuario: 'prueba', clave: CLAVE }, headers: { Origin: 'https://otro.example' } });
+    assert.equal(r.status, 403);
+  });
+
+  test('abre sesión con cookie protegida', async () => {
+    const r = await entrar('prueba', CLAVE);
+    assert.equal(r.status, 200);
+    const galleta = r.headers.get('set-cookie');
+    assert.match(galleta, /HttpOnly/);
+    assert.match(galleta, /SameSite=Strict/);
+    cookie = galleta.split(';')[0];
+    csrf = (await (await pedir('/api/sesion')).json()).csrf;
+    assert.equal((await pedir('/admin/')).status, 200);
+  });
+});
+
+describe('administración', () => {
+  test('exige el token CSRF', async () => {
+    const actual = await catalogo();
+    const r = await pedir('/api/propiedades', { method: 'PUT', body: actual, headers: { 'X-CSRF-Token': 'falso' } });
+    assert.equal(r.status, 403);
+  });
+
+  test('sube una foto, crea una propiedad y aparece en el sitio público', async () => {
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+    const subida = await pedir('/api/fotos', { method: 'POST', body: jpg, headers: { 'Content-Type': 'image/jpeg' } });
+    assert.equal(subida.status, 201);
+    const { ruta } = await subida.json();
+
+    const { version, propiedades } = await catalogo();
+    const nueva = { id: 'casa-nueva', operacion: 'venta', tipo: 'casa', titulo: 'Casa nueva', ubicacion: 'Curicó', precio: 1000, fotos: [ruta], sorpresa: 'x' };
+    const r = await pedir('/api/propiedades', { method: 'PUT', body: { version, propiedades: [nueva, ...propiedades] } });
+    assert.equal(r.status, 200);
+    const guardada = (await r.json()).propiedades[0];
+    assert.equal(guardada.sorpresa, undefined);
+    const publico = await (await fetch(base + '/api/publico/propiedades')).json();
+    assert.equal(publico.propiedades[0].id, 'casa-nueva');
+  });
+
+  test('rechaza datos no válidos, versiones antiguas y archivos que no son JPG', async () => {
+    const actual = await catalogo();
+    const malas = [
+      { ...actual.propiedades[0], precio: -1 },
+      { ...actual.propiedades[0], fotos: ['../../etc/passwd'] },
+      { ...actual.propiedades[0], fotos: ['assets/img/propiedades/no-existe.jpg'] },
+      { ...actual.propiedades[0], id: 'Con Espacios' },
+    ];
+    for (const mala of malas) {
+      const r = await pedir('/api/propiedades', { method: 'PUT', body: { version: actual.version, propiedades: [mala] } });
+      assert.equal(r.status, 400, JSON.stringify(mala).slice(0, 80));
+    }
+    const vieja = await pedir('/api/propiedades', { method: 'PUT', body: { version: 'antigua', propiedades: [] } });
+    assert.equal(vieja.status, 409);
+    const falsa = await pedir('/api/fotos', { method: 'POST', body: Buffer.from('<script>'.repeat(40)), headers: { 'Content-Type': 'image/jpeg' } });
+    assert.equal(falsa.status, 400);
+    assert.equal((await catalogo()).version, actual.version);
+  });
+
+  test('cierra la sesión', async () => {
+    assert.equal((await pedir('/api/logout', { method: 'POST' })).status, 200);
+    assert.equal((await pedir('/api/propiedades')).status, 401);
+  });
+});
+
+describe('contenido del sitio', () => {
+  const leer = async () => (await pedir('/api/contenido')).json();
+  const guardar = (cuerpo) => pedir('/api/contenido', { method: 'PUT', body: cuerpo });
+  const home = async () => (await pedir('/')).text();
+
+  test('exige sesión', async () => {
+    cookie = csrf = undefined;
+    assert.equal((await pedir('/api/contenido')).status, 401);
+    const r = await entrar('prueba', CLAVE);
+    cookie = r.headers.get('set-cookie').split(';')[0];
+    csrf = (await (await pedir('/api/sesion')).json()).csrf;
+  });
+
+  test('publica los cambios en las páginas, escapando el HTML', async () => {
+    const { contenido, version } = await leer();
+    contenido.portada.titulo = '<script>alert(1)</script> "Hola"';
+    contenido.general.whatsapp = '56911112222';
+    contenido.equipo.lista.push({ nombre: 'Elena Díaz', cargo: 'Ventas', descripcion: 'Nueva', telefono: '', correo: '' });
+    assert.equal((await guardar({ contenido, version })).status, 200);
+    const html = await home();
+    assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt; &quot;Hola&quot;'));
+    assert.ok(!html.includes('<script>alert'));
+    assert.ok(html.includes('data-whatsapp="56911112222"'));
+    assert.ok(html.includes('>ED</span>'));
+    assert.ok(!html.includes('{{'));
+    assert.equal((await guardar({ contenido, version })).status, 409);
+  });
+
+  test('cambia la imagen de portada y rechaza datos no válidos', async () => {
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+    const subida = await pedir('/api/contenido/imagenes', { method: 'POST', body: jpg, headers: { 'Content-Type': 'image/jpeg' } });
+    const { ruta } = await subida.json();
+    const { contenido, version } = await leer();
+    for (const [campo, valor] of [['imagen', 'x") } body { display:none'], ['imagen', 'assets/img/contenido/u-0000000000000000.jpg'], ['titulo', '']]) {
+      const malo = structuredClone(contenido);
+      malo.portada[campo] = valor;
+      assert.equal((await guardar({ contenido: malo, version })).status, 400, valor);
+    }
+    contenido.portada.imagen = ruta;
+    assert.equal((await guardar({ contenido, version })).status, 200);
+    assert.ok((await (await pedir('/css/contenido.css')).text()).includes(ruta));
+  });
+});
+
+describe('formulario de contacto', () => {
+  const enviar = (body, headers) => fetch(base + '/api/publico/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const consulta = { nombre: 'Juan\r\nBcc: otro@ejemplo.cl', correo: 'juan@ejemplo.cl', mensaje: 'Me interesa la casa' };
+
+  test('envía al correo de contacto, sin sesión y sin cabeceras inyectadas', async () => {
+    assert.equal((await enviar(consulta)).status, 200);
+    assert.equal(recibidos.length, 1);
+    assert.match(recibidos[0], /^To: contacto@scalapropiedades\.cl\r$/m);
+    assert.match(recibidos[0], /^Reply-To: .*<juan@ejemplo\.cl>/m);
+    assert.doesNotMatch(recibidos[0], /^Bcc:/m);
+  });
+
+  test('rechaza datos incompletos, robots, otros orígenes y el abuso', async () => {
+    assert.equal((await enviar({ nombre: 'x', mensaje: 'y' })).status, 400);
+    assert.equal((await enviar({ ...consulta, correo: 'a@b.cl, c@d.cl' })).status, 400);
+    assert.equal((await enviar({ ...consulta, sitio_web: 'http://spam' })).status, 200);
+    assert.equal((await enviar(consulta, { Origin: 'https://otro.example' })).status, 403);
+    assert.equal(recibidos.length, 1);
+    for (let i = 0; i < 4; i++) assert.equal((await enviar(consulta)).status, 200);
+    assert.equal((await enviar(consulta)).status, 429);
+  });
+});
+
+describe('modo mantenimiento', () => {
+  const leer = async () => (await pedir('/api/contenido')).json();
+  const poner = async (activo) => {
+    const { contenido, version } = await leer();
+    contenido.mantenimiento.activo = activo;
+    return (await pedir('/api/contenido', { method: 'PUT', body: { contenido, version } })).status;
+  };
+
+  test('oculta el sitio al público y deja la vista previa solo con sesión', async () => {
+    const anonimo = (ruta) => fetch(base + ruta, { redirect: 'manual' });
+    assert.equal(await poner(true), 200);
+    for (const ruta of ['/', '/index.html', '/privacidad.html']) {
+      const html = await (await anonimo(ruta)).text();
+      assert.ok(html.includes('class="mantenimiento"') && !html.includes('id="grilla"'), ruta);
+    }
+    assert.equal((await anonimo('/vista-previa')).status, 302);
+    assert.ok((await (await pedir('/vista-previa')).text()).includes('id="grilla"'));
+    assert.equal(await poner(false), 200);
+    assert.ok((await (await anonimo('/')).text()).includes('id="grilla"'));
+  });
+});
+
+describe('cuentas de administrador', () => {
+  const NUEVA = 'otra-clave-segura-456';
+  const ana = { usuario: 'Ana', nombre: 'Ana', apellido: 'Pérez', correo: 'Ana@Ejemplo.cl', cargo: 'Ventas' };
+  const como = async (usuario, clave) => {
+    cookie = undefined;
+    csrf = undefined;
+    const r = await entrar(usuario, clave);
+    if (r.status !== 200) return r.status;
+    cookie = r.headers.get('set-cookie').split(';')[0];
+    csrf = (await (await pedir('/api/sesion')).json()).csrf;
+    return 200;
+  };
+  const enviar = async (method, ruta, body) => (await pedir(ruta, { method, body })).status;
+
+  test('exige sesión', async () => {
+    cookie = undefined;
+    assert.equal((await pedir('/api/usuarios')).status, 401);
+    assert.equal(await como('prueba', CLAVE), 200);
+  });
+
+  test('crea una cuenta solo con la clave propia y datos válidos', async () => {
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, clave: NUEVA, claveActual: 'equivocada' }), 400);
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, clave: 'corta', claveActual: CLAVE }), 400);
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, correo: 'sin-arroba', clave: NUEVA, claveActual: CLAVE }), 400);
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, clave: NUEVA, claveActual: CLAVE }), 201);
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, clave: NUEVA, claveActual: CLAVE }), 400);
+    const { usuarios, yo } = await (await pedir('/api/usuarios')).json();
+    assert.equal(yo, 'prueba');
+    const creada = usuarios.find((u) => u.usuario === 'ana');
+    assert.equal(creada.correo, 'ana@ejemplo.cl');
+    assert.deepEqual(Object.keys(creada), ['usuario', 'nombre', 'apellido', 'correo', 'telefono', 'cargo', 'activo', 'creado', 'acceso']);
+  });
+
+  test('no permite eliminarse ni desactivarse', async () => {
+    assert.equal(await enviar('DELETE', '/api/usuarios/prueba'), 400);
+    assert.equal(await enviar('PUT', '/api/usuarios/prueba', { ...ana, correo: 'p@ejemplo.cl', activo: false }), 400);
+  });
+
+  test('desactivar cierra la sesión e impide entrar', async () => {
+    const admin = { cookie, csrf };
+    assert.equal(await como('ana', NUEVA), 200);
+    const deAna = cookie;
+    ({ cookie, csrf } = admin);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, activo: false }), 200);
+    assert.equal((await pedir('/api/sesion', { headers: { Cookie: deAna } })).status, 401);
+    assert.equal(await como('ana', NUEVA), 401);
+    ({ cookie, csrf } = admin);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, activo: true }), 200);
+  });
+
+  test('activa y desactiva otra cuenta, aunque no tenga sus datos completos', async () => {
+    assert.equal(await enviar('PUT', '/api/usuarios/prueba/estado', { activo: false }), 400);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana/estado', { activo: 'no' }), 400);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana/estado', { activo: false }), 200);
+    const admin = { cookie, csrf };
+    assert.equal(await como('ana', NUEVA), 401);
+    ({ cookie, csrf } = admin);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana/estado', { activo: true }), 200);
+  });
+
+  test('cambiar la clave propia conserva la sesión actual y cierra las otras', async () => {
+    assert.equal(await como('ana', NUEVA), 200);
+    const otra = cookie;
+    assert.equal(await como('ana', NUEVA), 200);
+    const final = 'clave-definitiva-789';
+    assert.equal(await enviar('PUT', '/api/usuarios/ana/clave', { claveActual: NUEVA, claveNueva: final }), 200);
+    assert.equal((await pedir('/api/sesion')).status, 200);
+    assert.equal((await pedir('/api/sesion', { headers: { Cookie: otra } })).status, 401);
+    assert.equal(await como('ana', NUEVA), 401);
+    assert.equal(await como('ana', final), 200);
+  });
+
+  test('eliminar una cuenta la deja fuera', async () => {
+    assert.equal(await como('prueba', CLAVE), 200);
+    assert.equal(await enviar('DELETE', '/api/usuarios/ana'), 200);
+    assert.equal(await como('ana', 'clave-definitiva-789'), 401);
+  });
+});
+
+test('no arranca sin credenciales o con una clave corta', { skip: Boolean(bd) }, async () => {
+  const opciones = { sitio, datos: path.join(temporal, 'sin-cuentas'), https: false, confiarProxy: false, bd: null };
+  await assert.rejects(crearApp(opciones, () => {}), /SCALA_USUARIO/);
+  await assert.rejects(crearApp({ ...opciones, usuario: 'admin', clave: 'corta' }, () => {}), /12 caracteres/);
+});
+
+test('no arranca si la carpeta del sitio está mal', async () => {
+  const datos = path.join(temporal, 'datos-nuevos');
+  await assert.rejects(crearApp({ sitio: path.join(temporal, 'no-existe'), datos, usuario: 'admin', clave: CLAVE }, () => {}), /No encuentro el sitio/);
+  await assert.rejects(fs.access(path.join(datos, 'propiedades.json')));
+});

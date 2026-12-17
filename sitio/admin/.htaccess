@@ -1,0 +1,8 @@
+# Panel de administración. El acceso a los datos lo protege el login de la API.
+# Las cabeceras de seguridad se heredan del .htaccess principal.
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>

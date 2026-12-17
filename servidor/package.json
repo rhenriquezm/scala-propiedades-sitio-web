@@ -1,0 +1,17 @@
+{
+  "name": "scala-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.6.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/servidor.js",
+    "test": "node --test pruebas/*.test.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.6",
+    "nodemailer": "^10.6.7"
+  }
+}

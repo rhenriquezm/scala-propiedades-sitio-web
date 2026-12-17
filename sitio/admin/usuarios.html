@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Usuarios | Scala Propiedades</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="panel-admin">
+  <aside class="lateral">
+    <div class="lateral-marca">
+      <img src="../assets/img/logo-escalera.png" alt="" width="213" height="240">
+      <span><strong>SCALA</strong><small>Administración</small></span>
+    </div>
+    <nav aria-label="Administración">
+      <a class="lateral-item" href="index.html">Propiedades</a>
+      <a class="lateral-item" href="contenido.html">Contenido</a>
+      <a class="lateral-item" href="usuarios.html" aria-current="page">Usuarios</a>
+      <a class="lateral-item" href="../index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" class="lateral-item" data-salir>Cerrar sesión</button>
+    </nav>
+  </aside>
+
+  <main class="principal">
+    <header class="barra">
+      <div>
+        <h1>Usuarios</h1>
+        <p id="estado" role="status">Cargando…</p>
+      </div>
+      <div class="barra-acciones">
+        <a class="boton boton-contorno solo-movil" href="contenido.html">Contenido</a>
+        <a class="boton boton-contorno solo-movil" href="index.html">Propiedades</a>
+        <button type="button" class="boton boton-contorno solo-movil" data-salir>Cerrar sesión</button>
+        <button type="button" class="boton boton-contorno" id="mi-clave">Cambiar mi contraseña</button>
+        <button type="button" class="boton boton-primario" id="nuevo">＋ Nuevo usuario</button>
+      </div>
+    </header>
+
+    <section class="listado" aria-label="Cuentas de administrador">
+      <table>
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Estado</th><th scope="col">Último ingreso</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog class="aviso-dialogo" id="editor" aria-labelledby="editor-titulo">
+    <form id="form-cuenta" novalidate>
+      <h2 id="editor-titulo">Nuevo usuario</h2>
+      <div class="campos">
+          <label>Nombre *<input name="nombre" maxlength="50" autocomplete="off"></label>
+          <label>Apellido *<input name="apellido" maxlength="50" autocomplete="off"></label>
+          <label>Correo *<input name="correo" type="email" maxlength="120" autocomplete="off"></label>
+          <label>Teléfono<input name="telefono" type="tel" maxlength="20" autocomplete="off"></label>
+          <label>Cargo<input name="cargo" maxlength="50" autocomplete="off"></label>
+          <label>Usuario *<input name="usuario" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <label class="casilla" id="campo-activo"><input type="checkbox" name="activo"> Cuenta activa (puede entrar al panel)</label>
+      <div class="campos" id="campos-alta">
+          <label>Contraseña * (mínimo 12)<input name="clave" type="password" maxlength="200" autocomplete="new-password"></label>
+          <label>Repite la contraseña *<input name="repetir" type="password" maxlength="200" autocomplete="new-password"></label>
+      </div>
+      <label id="campo-actual">Tu contraseña actual, para confirmar *<input name="claveActual" type="password" maxlength="200" autocomplete="current-password"></label>
+      <p class="mensaje-error" id="error-cuenta" role="alert"></p>
+      <div class="acciones">
+        <button type="button" class="boton boton-contorno" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton boton-primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="aviso-dialogo" id="cambio" aria-labelledby="cambio-titulo">
+    <form id="form-clave" novalidate>
+      <h2 id="cambio-titulo"></h2>
+      <p>La contraseña nueva debe tener al menos 12 caracteres. Se cerrarán las otras sesiones de la cuenta.</p>
+      <label>Tu contraseña actual *<input name="claveActual" type="password" maxlength="200" autocomplete="current-password"></label>
+      <label>Contraseña nueva *<input name="claveNueva" type="password" maxlength="200" autocomplete="new-password"></label>
+      <label>Repite la contraseña nueva *<input name="repetir" type="password" maxlength="200" autocomplete="new-password"></label>
+      <p class="mensaje-error" id="error-clave" role="alert"></p>
+      <div class="acciones">
+        <button type="button" class="boton boton-contorno" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton boton-primario">Cambiar contraseña</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="aviso-dialogo" id="confirmar" aria-labelledby="confirmar-titulo">
+    <h2 id="confirmar-titulo"></h2>
+    <p id="confirmar-texto"></p>
+    <div class="acciones">
+      <button type="button" class="boton boton-contorno" data-cerrar>Cancelar</button>
+      <button type="button" class="boton boton-primario" id="confirmar-si">Eliminar</button>
+    </div>
+  </dialog>
+
+  <script src="aviso.js" defer></script>
+  <script src="usuarios.js" defer></script>
+</body>
+</html>

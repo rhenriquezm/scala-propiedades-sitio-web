@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Scala Propiedades | Venta y arriendo en Curicó y el Maule</title>
+  <meta name="description" content="Casas, departamentos, terrenos y parcelas en venta y arriendo en Curicó, Talca, Teno y San Javier. Gestión inmobiliaria con respaldo legal.">
+  <meta name="theme-color" content="#2b1705">
+  <link rel="canonical" href="https://www.scalapropiedades.cl/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="Scala Propiedades | Venta y arriendo en Curicó y el Maule">
+  <meta property="og:description" content="Casas, departamentos, terrenos y parcelas en venta y arriendo en Curicó, Talca, Teno y San Javier. Gestión inmobiliaria con respaldo legal.">
+  <meta property="og:url" content="https://www.scalapropiedades.cl/">
+  <meta property="og:image" content="https://www.scalapropiedades.cl/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"Scala Propiedades","url":"https://www.scalapropiedades.cl/","image":"https://www.scalapropiedades.cl/assets/img/og.jpg","email":"contacto@scalapropiedades.cl","telephone":"+56984302693","address":{"@type":"PostalAddress","streetAddress":"Calle Vidal Nº 760","addressLocality":"Curicó","addressRegion":"Región del Maule","addressCountry":"CL"}}</script>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/contenido.css">
+</head>
+<body class="sin-js" data-whatsapp="56984302693">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="./" aria-label="Scala Propiedades, inicio">
+        <img src="assets/img/logo-escalera.png" alt="" width="213" height="240">
+        <span><strong>SCALA</strong><small>PROPIEDADES</small></span>
+      </a>
+      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="#propiedades">Propiedades</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a class="boton boton-oscuro" href="#contacto">Contáctanos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="portada">
+      <div class="contenedor portada-contenido">
+          <p class="pildora">Curicó · Región del Maule</p>
+          <h1>Tu patrimonio merece un <em>trato excepcional</em></h1>
+          <p class="bajada">Compra, vende o arrienda con un equipo que te acompaña de principio a fin, con profesionalismo, cercanía y respaldo legal.</p>
+          <div class="acciones">
+            <a class="boton boton-primario" href="#propiedades">Ver propiedades</a>
+            <a class="boton boton-claro" href="#contacto">Quiero vender o arrendar</a>
+          </div>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <form class="buscador" id="filtros" role="search" aria-label="Buscar propiedades">
+        <div class="buscador-fila">
+          <div class="campo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" name="q" aria-label="Buscar por ciudad, sector o nombre" placeholder="Ciudad o sector" maxlength="60" autocomplete="off" enterkeyhint="search">
+          </div>
+          <fieldset class="segmentos"><legend class="oculto">Operación</legend><label class="chip"><input type="radio" name="operacion" value="" checked><span>Todas</span></label><label class="chip"><input type="radio" name="operacion" value="venta"><span>Comprar</span></label><label class="chip"><input type="radio" name="operacion" value="arriendo"><span>Arrendar</span></label></fieldset>
+          <button class="boton boton-primario" type="submit">Buscar</button>
+        </div>
+        <fieldset class="chips"><legend class="oculto">Tipo de propiedad</legend><label class="chip"><input type="radio" name="tipo" value="" checked><span>Todo <b data-total=""></b></span></label><label class="chip"><input type="radio" name="tipo" value="departamento"><span>Departamentos <b data-total="departamento"></b></span></label><label class="chip"><input type="radio" name="tipo" value="casa"><span>Casas <b data-total="casa"></b></span></label><label class="chip"><input type="radio" name="tipo" value="terreno"><span>Terrenos <b data-total="terreno"></b></span></label><label class="chip"><input type="radio" name="tipo" value="parcela"><span>Parcelas <b data-total="parcela"></b></span></label></fieldset>
+      </form>
+    </div>
+
+    <section class="seccion contenedor" id="propiedades">
+      <div class="catalogo-cabecera">
+        <div>
+          <p class="sobretitulo">Catálogo</p>
+          <h2>Propiedades disponibles</h2>
+        </div>
+        <div class="catalogo-controles">
+          <p class="conteo" id="conteo" role="status"></p>
+          <button class="limpiar" id="limpiar" type="button" hidden>Limpiar filtros</button>
+          <select name="orden" form="filtros" aria-label="Ordenar"><option value="">Destacadas</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select>
+        </div>
+      </div>
+      <p class="estado" id="cargando" role="status">Cargando propiedades…</p>
+      <ul class="grilla" id="grilla"></ul>
+      <nav class="paginador" id="paginador" aria-label="Páginas de resultados" hidden></nav>
+      <div class="vacio" id="vacio" hidden>
+        <h3>No encontramos propiedades con esos filtros</h3>
+        <p>Prueba con otra búsqueda o cuéntanos qué necesitas.</p>
+        <div class="acciones">
+          <button class="boton boton-contorno" id="limpiar-vacio" type="button">Limpiar filtros</button>
+          <a class="boton boton-primario" href="#contacto">Contactar a un asesor</a>
+        </div>
+      </div>
+      <noscript><p>Activa JavaScript para ver el catálogo, o escríbenos a <a href="mailto:contacto@scalapropiedades.cl">contacto@scalapropiedades.cl</a>.</p></noscript>
+    </section>
+
+    <section class="seccion fondo-blanco" id="nosotros">
+      <div class="contenedor dos">
+        <div>
+          <p class="sobretitulo">Quiénes somos</p>
+          <h2>Más que un equipo, una familia comprometida</h2>
+          <p class="cita">No solo gestionamos inmuebles; creamos experiencias inmobiliarias únicas.</p>
+        </div>
+        <div>
+          <p>En Scala Propiedades somos más que un equipo: somos una familia comprometida con acompañar a cada cliente en uno de los momentos más importantes de su vida. Comprar, vender o arrendar una propiedad no es solo un trámite; es una decisión que impacta el patrimonio y el futuro.</p>
+          <p>Por eso combinamos profesionalismo, exclusividad y cercanía, asegurando que cada etapa del proceso sea clara, segura y confiable.</p>
+          <p>Nuestro equipo te acompaña de principio a fin, escuchando tus necesidades, resolviendo tus dudas y cuidando cada detalle. Nos enfocamos en brindarte una experiencia tranquila y eficiente, optimizando tu tiempo y respaldando cada decisión con asesoría experta.</p>
+          <p>La confianza, el compromiso y la atención personalizada son nuestro sello.</p>
+        </div>
+      </div>
+    </section>
+
+    <img class="banner" src="assets/img/banner.jpg" alt="Scala Propiedades" width="1600" height="592" loading="lazy">
+
+    <section class="seccion contenedor" id="servicios">
+      <div class="intro">
+        <p class="sobretitulo">Servicios</p>
+        <h2>Te acompañamos en cada etapa</h2>
+      </div>
+      <ul class="tarjetas">
+        <li class="panel"><p class="numero" aria-hidden="true">01</p><h3>Compra y venta</h3><p>Asesoría experta en todo el proceso comercial, legal y tributario de tu próxima transacción.</p></li>
+        <li class="panel"><p class="numero" aria-hidden="true">02</p><h3>Arriendo</h3><p>Publicamos, mostramos y formalizamos el arriendo de propiedades habitacionales y comerciales.</p></li>
+        <li class="panel"><p class="numero" aria-hidden="true">03</p><h3>Respaldo legal</h3><p>Una abogada supervisa la revisión y formalización de contratos y trámites, para operar con certeza jurídica.</p></li>
+        <li class="panel"><p class="numero" aria-hidden="true">04</p><h3>Marketing inmobiliario</h3><p>Material visual y video de cada propiedad para posicionarla de forma competitiva y acelerar la operación.</p></li>
+        <li class="panel"><p class="numero" aria-hidden="true">05</p><h3>Gestión de inversión</h3><p>Analizamos plusvalía y retorno para ayudarte a decidir dónde poner tu capital.</p></li>
+        <li class="panel"><p class="numero" aria-hidden="true">06</p><h3>Administración</h3><p>Nos encargamos de tus arriendos para que recibas tu rentabilidad mes a mes.</p></li>
+      </ul>
+    </section>
+
+    <section class="seccion contenedor" id="equipo">
+      <div class="intro">
+        <p class="sobretitulo">Nuestro equipo</p>
+        <h2>Personas que responden por tu operación</h2>
+      </div>
+      <ul class="tarjetas">
+        <li class="panel persona">
+          <span class="inicial" aria-hidden="true">VA</span>
+          <h3>Valeria Aravena Aravena</h3>
+          <p class="sobretitulo">Fundadora · Corredora de Propiedades</p>
+          <p>Como fundadora de Scala Propiedades, Valeria lidera la firma con visión estratégica y compromiso absoluto con la excelencia. Con amplia experiencia en compra, venta y arriendo de propiedades exclusivas, supervisa personalmente cada operación, asegurando decisiones precisas, transacciones seguras y un servicio altamente personalizado. Bajo su liderazgo, cada cliente vive una experiencia inmobiliaria única, donde el cuidado del detalle, la confidencialidad y la excelencia son la norma.</p>
+          <address><a href="tel:+56984302693">+56 9 8430 2693</a><a href="mailto:varavena@scalapropiedades.cl">varavena@scalapropiedades.cl</a></address>
+        </li>
+        <li class="panel persona">
+          <span class="inicial" aria-hidden="true">PA</span>
+          <h3>Paula Aravena Aravena</h3>
+          <p class="sobretitulo">Área Legal · Abogada</p>
+          <p>Paula aporta el respaldo legal de la firma, supervisando la gestión, revisión y formalización de todos los contratos y trámites legales asociados a las operaciones inmobiliarias. Su labor garantiza que cada compraventa, arriendo o inversión se realice con certeza jurídica, transparencia y seguridad, protegiendo los intereses de los clientes en cada etapa del proceso.</p>
+          <address><a href="tel:+56942100900">+56 9 4210 0900</a><a href="mailto:abogada@scalapropiedades.cl">abogada@scalapropiedades.cl</a></address>
+        </li>
+        <li class="panel persona">
+          <span class="inicial" aria-hidden="true">AQ</span>
+          <h3>Álvaro Quiroga Rojas</h3>
+          <p class="sobretitulo">Trámites Legales y Marketing Inmobiliario</p>
+          <p>Álvaro combina la gestión documental con el marketing inmobiliario, asegurando que cada propiedad se presente de manera atractiva, estratégica y profesional. Se encarga de la recopilación de antecedentes necesarios para cada operación y de la producción de material visual de alto nivel, destacando los atributos únicos de cada propiedad.</p>
+          <address><a href="tel:+56942100900">+56 9 4210 0900</a><a href="mailto:quiroga@scalapropiedades.cl">quiroga@scalapropiedades.cl</a></address>
+        </li>
+      </ul>
+    </section>
+
+    <section class="seccion contacto" id="contacto">
+      <div class="contenedor dos">
+        <div>
+          <p class="sobretitulo">Contacto</p>
+          <h2>¿Hablemos de tu próximo paso?</h2>
+          <address>
+            <dl>
+              <dt>Oficina</dt>
+              <dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle%20Vidal%20760%2C%20Curic%C3%B3%2C%20Chile" target="_blank" rel="noopener noreferrer">Calle Vidal Nº 760, Curicó, Región del Maule</a></dd>
+              <dt>Correo</dt>
+              <dd><a href="mailto:contacto@scalapropiedades.cl">contacto@scalapropiedades.cl</a></dd>
+              <dt>Teléfonos</dt>
+              <dd><a href="tel:+56984302693">+56 9 8430 2693</a><br><a href="tel:+56942100900">+56 9 4210 0900</a><br><a href="tel:+56998781522">+56 9 9878 1522</a></dd>
+            </dl>
+          </address>
+        </div>
+        <form class="formulario" id="contact-form" action="#contacto">
+          <label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label>Correo<input name="correo" type="email" autocomplete="email" maxlength="120"></label>
+          <label class="oculto" aria-hidden="true">No completar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" maxlength="20"></label>
+          <label>Mensaje<textarea name="mensaje" rows="4" required maxlength="800" placeholder="¿Qué propiedad te interesa?"></textarea></label>
+          <div class="acciones">
+            <button class="boton boton-primario" type="submit" value="whatsapp">Enviar por WhatsApp</button>
+            <button class="boton boton-contorno" type="submit" value="correo">Enviar por correo</button>
+          </div>
+          <p class="nota">Déjanos un correo o un teléfono. Usamos tus datos solo para responderte. Revisa nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+          <p class="nota" id="estado" role="status"></p>
+          <noscript><p class="nota">Sin JavaScript, escríbenos a contacto@scalapropiedades.cl.</p></noscript>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <a class="flotante" href="https://wa.me/56984302693" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-4-1z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z"/></svg></a>
+
+  <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
+    <button class="ficha-cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    <div id="ficha-contenido"></div>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Scala Propiedades · Curicó, Región del Maule</p>
+      <p><a href="privacidad.html">Política de privacidad</a></p>
+    </div>
+  </footer>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

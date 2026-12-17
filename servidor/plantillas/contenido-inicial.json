@@ -1,0 +1,105 @@
+{
+  "mantenimiento": {
+    "activo": false,
+    "titulo": "Estamos mejorando nuestro sitio",
+    "mensaje": "Volveremos muy pronto. Mientras tanto, puedes escribirnos y te atenderemos con gusto."
+  },
+  "general": {
+    "titulo": "Scala Propiedades | Venta y arriendo en Curicó y el Maule",
+    "descripcion": "Casas, departamentos, terrenos y parcelas en venta y arriendo en Curicó, Talca, Teno y San Javier. Gestión inmobiliaria con respaldo legal.",
+    "whatsapp": "56984302693",
+    "correo": "contacto@scalapropiedades.cl",
+    "calle": "Calle Vidal Nº 760",
+    "ciudad": "Curicó",
+    "region": "Región del Maule",
+    "pie": "© 2026 Scala Propiedades · Curicó, Región del Maule",
+    "telefonos": [
+      {
+        "numero": "+56 9 8430 2693"
+      },
+      {
+        "numero": "+56 9 4210 0900"
+      },
+      {
+        "numero": "+56 9 9878 1522"
+      }
+    ]
+  },
+  "portada": {
+    "pildora": "Curicó · Región del Maule",
+    "titulo": "Tu patrimonio merece un",
+    "destacado": "trato excepcional",
+    "bajada": "Compra, vende o arrienda con un equipo que te acompaña de principio a fin, con profesionalismo, cercanía y respaldo legal.",
+    "imagen": "assets/img/portada.jpg"
+  },
+  "nosotros": {
+    "sobretitulo": "Quiénes somos",
+    "titulo": "Más que un equipo, una familia comprometida",
+    "cita": "No solo gestionamos inmuebles; creamos experiencias inmobiliarias únicas.",
+    "texto": "En Scala Propiedades somos más que un equipo: somos una familia comprometida con acompañar a cada cliente en uno de los momentos más importantes de su vida. Comprar, vender o arrendar una propiedad no es solo un trámite; es una decisión que impacta el patrimonio y el futuro.\n\nPor eso combinamos profesionalismo, exclusividad y cercanía, asegurando que cada etapa del proceso sea clara, segura y confiable.\n\nNuestro equipo te acompaña de principio a fin, escuchando tus necesidades, resolviendo tus dudas y cuidando cada detalle. Nos enfocamos en brindarte una experiencia tranquila y eficiente, optimizando tu tiempo y respaldando cada decisión con asesoría experta.\n\nLa confianza, el compromiso y la atención personalizada son nuestro sello."
+  },
+  "banner": {
+    "imagen": "assets/img/banner.jpg"
+  },
+  "servicios": {
+    "lista": [
+      {
+        "titulo": "Compra y venta",
+        "texto": "Asesoría experta en todo el proceso comercial, legal y tributario de tu próxima transacción."
+      },
+      {
+        "titulo": "Arriendo",
+        "texto": "Publicamos, mostramos y formalizamos el arriendo de propiedades habitacionales y comerciales."
+      },
+      {
+        "titulo": "Respaldo legal",
+        "texto": "Una abogada supervisa la revisión y formalización de contratos y trámites, para operar con certeza jurídica."
+      },
+      {
+        "titulo": "Marketing inmobiliario",
+        "texto": "Material visual y video de cada propiedad para posicionarla de forma competitiva y acelerar la operación."
+      },
+      {
+        "titulo": "Gestión de inversión",
+        "texto": "Analizamos plusvalía y retorno para ayudarte a decidir dónde poner tu capital."
+      },
+      {
+        "titulo": "Administración",
+        "texto": "Nos encargamos de tus arriendos para que recibas tu rentabilidad mes a mes."
+      }
+    ],
+    "sobretitulo": "Servicios",
+    "titulo": "Te acompañamos en cada etapa"
+  },
+  "equipo": {
+    "lista": [
+      {
+        "nombre": "Valeria Aravena Aravena",
+        "cargo": "Fundadora · Corredora de Propiedades",
+        "descripcion": "Como fundadora de Scala Propiedades, Valeria lidera la firma con visión estratégica y compromiso absoluto con la excelencia. Con amplia experiencia en compra, venta y arriendo de propiedades exclusivas, supervisa personalmente cada operación, asegurando decisiones precisas, transacciones seguras y un servicio altamente personalizado. Bajo su liderazgo, cada cliente vive una experiencia inmobiliaria única, donde el cuidado del detalle, la confidencialidad y la excelencia son la norma.",
+        "telefono": "+56 9 8430 2693",
+        "correo": "varavena@scalapropiedades.cl"
+      },
+      {
+        "nombre": "Paula Aravena Aravena",
+        "cargo": "Área Legal · Abogada",
+        "descripcion": "Paula aporta el respaldo legal de la firma, supervisando la gestión, revisión y formalización de todos los contratos y trámites legales asociados a las operaciones inmobiliarias. Su labor garantiza que cada compraventa, arriendo o inversión se realice con certeza jurídica, transparencia y seguridad, protegiendo los intereses de los clientes en cada etapa del proceso.",
+        "telefono": "+56 9 4210 0900",
+        "correo": "abogada@scalapropiedades.cl"
+      },
+      {
+        "nombre": "Álvaro Quiroga Rojas",
+        "cargo": "Trámites Legales y Marketing Inmobiliario",
+        "descripcion": "Álvaro combina la gestión documental con el marketing inmobiliario, asegurando que cada propiedad se presente de manera atractiva, estratégica y profesional. Se encarga de la recopilación de antecedentes necesarios para cada operación y de la producción de material visual de alto nivel, destacando los atributos únicos de cada propiedad.",
+        "telefono": "+56 9 4210 0900",
+        "correo": "quiroga@scalapropiedades.cl"
+      }
+    ],
+    "sobretitulo": "Nuestro equipo",
+    "titulo": "Personas que responden por tu operación"
+  },
+  "contacto": {
+    "sobretitulo": "Contacto",
+    "titulo": "¿Hablemos de tu próximo paso?"
+  }
+}

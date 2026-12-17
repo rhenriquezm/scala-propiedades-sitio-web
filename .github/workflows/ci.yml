@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]   # en main corre el despliegue, que ya incluye estas pruebas
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  servidor:
+    name: Servidor (pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: servidor/.nvmrc
+          cache: npm
+          cache-dependency-path: servidor/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  sitio:
+    name: Sitio (sintaxis y archivos clave)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: servidor/.nvmrc
+      - name: Sintaxis de JavaScript
+        run: |
+          for f in sitio/js/*.js sitio/admin/*.js; do
+            node --check "$f" 2>/dev/null || node --input-type=module --check < "$f" || { echo "::error file=$f::Error de sintaxis"; exit 1; }
+          done
+      - name: Archivos obligatorios
+        run: |
+          for f in sitio/index.html sitio/404.html sitio/.htaccess sitio/robots.txt sitio/sitemap.xml sitio/admin/index.html servidor/app.cjs; do
+            test -f "$f" || { echo "::error::Falta $f"; exit 1; }
+          done
+      - name: Sin secretos en el repositorio
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|servidor/datos/'; then
+            echo "::error::Hay archivos sensibles versionados"; exit 1
+          fi

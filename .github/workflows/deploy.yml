@@ -1,0 +1,127 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      objetivo:
+        description: "Qué desplegar"
+        type: choice
+        options: [auto, sitio, servidor, ambos]
+        default: auto
+      incluir_generados:
+        description: "Subir también archivos generados por el panel (index.html, privacidad.html, contenido.css, fotos). Solo para la primera vez o para restaurar."
+        type: boolean
+        default: false
+
+# Un solo despliegue a la vez; no se cancelan a medias.
+concurrency:
+  group: deploy-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  cambios:
+    name: Detectar cambios
+    runs-on: ubuntu-latest
+    outputs:
+      sitio: ${{ steps.f.outputs.sitio == 'true' || inputs.objetivo == 'sitio' || inputs.objetivo == 'ambos' }}
+      servidor: ${{ steps.f.outputs.servidor == 'true' || inputs.objetivo == 'servidor' || inputs.objetivo == 'ambos' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            sitio:
+              - 'sitio/**'
+            servidor:
+              - 'servidor/**'
+              - '!servidor/README.md'
+
+  desplegar-sitio:
+    name: Sitio → public_html
+    needs: [ci, cambios]
+    if: needs.cambios.outputs.sitio == 'true'
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v4
+      # El panel regenera index.html, privacidad.html y css/contenido.css, y guarda las fotos
+      # en assets/img/propiedades/. Se excluyen para no pisar lo publicado desde el panel.
+      - name: Definir exclusiones
+        id: excl
+        env:
+          INCLUIR: ${{ inputs.incluir_generados }}
+        run: |
+          {
+            echo 'lista<<EOF'
+            printf '%s\n' '**/.git*' '**/.git*/**' '**/.DS_Store' 'README.md' '_headers'
+            if [ "$INCLUIR" != "true" ]; then
+              printf '%s\n' 'index.html' 'privacidad.html' 'css/contenido.css' 'assets/img/propiedades/**'
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+      - name: Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          local-dir: ./sitio/
+          server-dir: ${{ vars.FTP_DIR_SITIO || 'public_html/' }}
+          exclude: ${{ steps.excl.outputs.lista }}
+
+  desplegar-servidor:
+    name: Servidor → scalapropiedades-app
+    needs: [ci, cambios]
+    if: needs.cambios.outputs.servidor == 'true'
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          local-dir: ./servidor/
+          server-dir: ${{ vars.FTP_DIR_SERVIDOR || 'scalapropiedades-app/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            .env
+            .env.example
+            .nvmrc
+            README.md
+            datos/**
+            pruebas/**
+            node_modules/**
+            tmp/**
+            error-arranque.log
+      # Passenger (cPanel) reinicia la app cuando cambia tmp/restart.txt.
+      - name: Preparar reinicio
+        run: mkdir -p .reinicio && date -u +%FT%TZ > .reinicio/restart.txt
+      - name: Reiniciar la aplicación Node
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          local-dir: ./.reinicio/
+          server-dir: ${{ vars.FTP_DIR_SERVIDOR || 'scalapropiedades-app/' }}tmp/
+          state-name: .ftp-reinicio-state.json

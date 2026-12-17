@@ -1,0 +1,208 @@
+// Contenido editable del sitio. El diseño vive en plantillas/; al guardar se vuelven a generar las páginas.
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { escribir, leerSiExiste } from './archivos.js';
+import { ErrorDatos, ErrorVersion, version } from './comun.js';
+
+const plantillas = fileURLToPath(new URL('../plantillas/', import.meta.url));
+
+const texto = (id, nombre, max, extra) => ({ id, nombre, tipo: 'texto', max, ...extra });
+const parrafo = (id, nombre, max, extra) => ({ id, nombre, tipo: 'parrafo', max, ...extra });
+const encabezado = [texto('sobretitulo', 'Sobretítulo', 60), texto('titulo', 'Título', 90)];
+
+// Una sola definición: con ella se valida aquí y se dibuja el formulario del panel.
+export const ESQUEMA = [
+  { id: 'mantenimiento', nombre: 'Modo mantenimiento', campos: [
+    { id: 'activo', nombre: 'Ocultar el sitio a los visitantes', tipo: 'casilla' },
+    texto('titulo', 'Título que verán', 80), parrafo('mensaje', 'Mensaje', 300),
+  ] },
+  { id: 'general', nombre: 'Datos generales', campos: [
+    texto('titulo', 'Título de la página (pestaña y buscadores)', 90),
+    parrafo('descripcion', 'Descripción para buscadores', 200),
+    texto('whatsapp', 'WhatsApp (con código de país, solo números)', 15, { tipo: 'whatsapp' }),
+    texto('correo', 'Correo de contacto', 120, { tipo: 'correo' }),
+    texto('calle', 'Calle y número', 90), texto('ciudad', 'Ciudad', 60), texto('region', 'Región', 60),
+    { id: 'telefonos', nombre: 'Teléfonos', tipo: 'lista', elemento: 'Teléfono', max: 6, campos: [texto('numero', 'Número', 20, { tipo: 'telefono' })] },
+    texto('pie', 'Texto del pie de página', 120),
+  ] },
+  { id: 'portada', nombre: 'Portada', campos: [
+    texto('pildora', 'Etiqueta superior', 60), texto('titulo', 'Título', 80), texto('destacado', 'Final del título, en naranja', 60),
+    parrafo('bajada', 'Texto bajo el título', 240), { id: 'imagen', nombre: 'Imagen de fondo', tipo: 'imagen' },
+  ] },
+  { id: 'nosotros', nombre: 'Nosotros', campos: [
+    ...encabezado, parrafo('cita', 'Frase destacada', 200), parrafo('texto', 'Texto (deja una línea en blanco entre párrafos)', 2500),
+  ] },
+  { id: 'banner', nombre: 'Imagen intermedia', campos: [{ id: 'imagen', nombre: 'Imagen ancha', tipo: 'imagen' }] },
+  { id: 'servicios', nombre: 'Servicios', campos: [
+    ...encabezado,
+    { id: 'lista', nombre: 'Servicios', tipo: 'lista', elemento: 'Servicio', max: 12, campos: [texto('titulo', 'Nombre', 60), parrafo('texto', 'Descripción', 240)] },
+  ] },
+  { id: 'equipo', nombre: 'Equipo', campos: [
+    ...encabezado,
+    { id: 'lista', nombre: 'Personas', tipo: 'lista', elemento: 'Persona', max: 12, campos: [
+      texto('nombre', 'Nombre completo', 70), texto('cargo', 'Cargo', 80), parrafo('descripcion', 'Presentación', 700),
+      texto('telefono', 'Teléfono', 20, { tipo: 'telefono', opcional: true }), texto('correo', 'Correo', 120, { tipo: 'correo', opcional: true }),
+    ] },
+  ] },
+  { id: 'contacto', nombre: 'Contacto', campos: encabezado },
+];
+
+const IMAGEN = /^assets\/img\/(?:portada\.jpg|banner\.jpg|contenido\/u-[0-9a-f]{16}\.jpg)$/;
+const FORMATOS = {
+  correo: [/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i, 'no es un correo válido'],
+  telefono: [/^\+?[\d\s()-]{6,20}$/, 'no es un teléfono válido'],
+  whatsapp: [/^\d{8,15}$/, 'debe ser solo números, con código de país'],
+};
+
+// Devuelve un objeto nuevo solo con los campos del esquema.
+function limpiar(campos, entrada, donde) {
+  if (!entrada || typeof entrada !== 'object') throw new ErrorDatos(`${donde}: datos no válidos.`);
+  const salida = {};
+  for (const c of campos) {
+    const etiqueta = `${donde} › ${c.nombre}`;
+    let v = entrada[c.id];
+    if (c.tipo === 'lista') {
+      if (!Array.isArray(v) || v.length > c.max) throw new ErrorDatos(`${etiqueta}: máximo ${c.max}.`);
+      salida[c.id] = v.map((x, i) => limpiar(c.campos, x, `${etiqueta} ${i + 1}`));
+      continue;
+    }
+    if (c.tipo === 'casilla') {
+      if (typeof v !== 'boolean') throw new ErrorDatos(`${etiqueta}: falta.`);
+      salida[c.id] = v;
+      continue;
+    }
+    if (typeof v !== 'string') throw new ErrorDatos(`${etiqueta}: falta.`);
+    v = v.replace(/\r\n?/g, '\n').trim();
+    if (!v && !c.opcional) throw new ErrorDatos(`${etiqueta}: es obligatorio.`);
+    if (c.tipo === 'imagen') {
+      if (!IMAGEN.test(v)) throw new ErrorDatos(`${etiqueta}: imagen no válida.`);
+    } else if (v.length > c.max) {
+      throw new ErrorDatos(`${etiqueta}: máximo ${c.max} caracteres.`);
+    } else if (v && FORMATOS[c.tipo] && !FORMATOS[c.tipo][0].test(v)) {
+      throw new ErrorDatos(`${etiqueta}: ${FORMATOS[c.tipo][1]}.`);
+    }
+    salida[c.id] = v;
+  }
+  return salida;
+}
+
+export function validar(entrada) {
+  return Object.fromEntries(ESQUEMA.map((s) => [s.id, limpiar(s.campos, entrada?.[s.id], s.nombre)]));
+}
+
+const imagenes = (c) => [c.portada.imagen, c.banner.imagen];
+const escapar = (v) => String(v).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x]);
+
+// {{campo}} escapa el valor, {{{campo}}} no; {{#lista}}…{{/lista}} repite.
+function rellenar(plantilla, contexto) {
+  const buscar = (ruta) => ruta.split('.').reduce((o, k) => o?.[k], ruta.split('.')[0] in contexto[0] ? contexto[0] : contexto[1]);
+  return plantilla
+    .replace(/\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, ruta, dentro) => (buscar(ruta) ?? []).map((x) => rellenar(dentro, [x, contexto[1]])).join(''))
+    .replace(/\{\{\{([\w.]+)\}\}\}|\{\{([\w.]+)\}\}/g, (_, crudo, ruta) => (crudo ? buscar(crudo) ?? '' : escapar(buscar(ruta) ?? '')));
+}
+
+const enlace = (t) => t.replace(/[^+\d]/g, '');
+const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+// Agrega a los datos lo que las plantillas necesitan calculado.
+function vista(c) {
+  const g = c.general;
+  const direccion = `${g.calle}, ${g.ciudad}, ${g.region}`;
+  const jsonld = {
+    '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: 'Scala Propiedades', url: 'https://www.scalapropiedades.cl/',
+    image: 'https://www.scalapropiedades.cl/assets/img/og.jpg', email: g.correo, telephone: `+${g.whatsapp}`,
+    address: { '@type': 'PostalAddress', streetAddress: g.calle, addressLocality: g.ciudad, addressRegion: g.region, addressCountry: 'CL' },
+  };
+  return {
+    ...c,
+    direccion,
+    mapa: encodeURIComponent(`${g.calle.replace(/N[º°]\s*/g, '')}, ${g.ciudad}, Chile`),
+    jsonld: JSON.stringify(jsonld).replace(/</g, '\\u003c'),
+    parrafos: c.nosotros.texto.split(/\n\s*\n/).map((t) => ({ texto: t.trim() })),
+    telefonos: g.telefonos.map((t, i) => ({ antes: i ? '<br>' : '', texto: t.numero, enlace: enlace(t.numero) })),
+    servicios: { ...c.servicios, lista: c.servicios.lista.map((s, i) => ({ ...s, numero: String(i + 1).padStart(2, '0') })) },
+    equipo: { ...c.equipo, lista: c.equipo.lista.map((p) => ({
+      ...p,
+      iniciales: iniciales(p.nombre),
+      tel: p.telefono ? [{ texto: p.telefono, enlace: enlace(p.telefono) }] : [],
+      mail: p.correo ? [{ texto: p.correo }] : [],
+    })) },
+  };
+}
+
+export async function paginas(contenido, { previa = false } = {}) {
+  const oculto = contenido.mantenimiento.activo && !previa;
+  const v = vista(contenido);
+  const salida = {};
+  for (const nombre of ['index.html', 'privacidad.html']) {
+    salida[nombre] = rellenar(await fs.readFile(path.join(plantillas, oculto ? 'mantenimiento.html' : nombre), 'utf8'), [v, v]);
+  }
+  // La política de seguridad no admite estilos en línea: el fondo de portada va en su propia hoja.
+  const fondo = contenido.portada.imagen;
+  salida['css/contenido.css'] = '/* Generado desde el panel. */\n' +
+    (fondo === 'assets/img/portada.jpg' ? '' : `.portada { background-image: url("../${fondo}"); }\n`);
+  return salida;
+}
+
+export function crearContenido({ sitio }, almacen, registrar) {
+  let cola = Promise.resolve();
+
+  // Las secciones que aún no se han guardado (instalación nueva o versión anterior) toman el valor inicial.
+  const completar = async (guardado) => ({
+    ...JSON.parse(await fs.readFile(path.join(plantillas, 'contenido-inicial.json'), 'utf8')), ...guardado,
+  });
+  const actual = async () => completar(await almacen.contenido.leer());
+
+  async function publicar(contenido) {
+    for (const [nombre, html] of Object.entries(await paginas(contenido))) {
+      const destino = path.join(sitio, nombre);
+      if ((await leerSiExiste(destino)) !== html) await escribir(destino, html);
+    }
+  }
+
+  async function leer() {
+    const contenido = await actual();
+    return { esquema: ESQUEMA, contenido, version: version(contenido) };
+  }
+
+  return {
+    leer,
+
+    // El sitio tal como quedará, aunque esté en mantenimiento.
+    vistaPrevia: async () => (await paginas(await actual(), { previa: true }))['index.html'],
+
+    // Al arrancar se regeneran las páginas, por si al subir archivos se reemplazaron.
+    async iniciar() {
+      try {
+        await publicar(await actual());
+      } catch (e) {
+        registrar(`No se pudieron generar las páginas: ${e.message}`);
+      }
+    },
+
+    guardar(entrada, versionEsperada) {
+      const tarea = cola.then(async () => {
+        const nuevo = validar(entrada);
+        for (const ruta of imagenes(nuevo)) {
+          await fs.access(path.join(sitio, ruta)).catch(() => { throw new ErrorDatos('Falta una imagen en el servidor.'); });
+        }
+        const guardado = await almacen.contenido.leer();
+        if (version(await completar(guardado)) !== versionEsperada) throw new ErrorVersion('El contenido cambió en otra sesión.');
+        await almacen.contenido.escribir(nuevo, version(guardado));
+        await publicar(nuevo);
+        return { contenido: nuevo, version: version(nuevo) };
+      });
+      cola = tarea.catch(() => {});
+      return tarea;
+    },
+
+    async subirImagen(bytes) {
+      if (!(bytes.length > 100 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) throw new ErrorDatos('El archivo no es una imagen JPG.');
+      const nombre = `u-${crypto.randomBytes(8).toString('hex')}.jpg`;
+      await escribir(path.join(sitio, 'assets', 'img', 'contenido', nombre), bytes);
+      return `assets/img/contenido/${nombre}`;
+    },
+  };
+}

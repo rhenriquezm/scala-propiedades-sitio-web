@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ingresar | Scala Propiedades</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="acceso">
+  <main>
+    <form id="acceso" method="post" class="acceso-caja">
+      <div class="acceso-marca">
+        <img src="../assets/img/logo-escalera.png" alt="" width="213" height="240">
+        <h1>Administración</h1>
+        <p>Scala Propiedades</p>
+      </div>
+      <label>Usuario<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required></label>
+      <label>Clave<input name="clave" type="password" autocomplete="current-password" maxlength="200" required></label>
+      <p class="mensaje-error" id="error" role="alert"></p>
+      <button type="submit" class="boton boton-primario" disabled>Ingresar</button>
+      <noscript><p class="mensaje-error">Activa JavaScript para ingresar.</p></noscript>
+    </form>
+  </main>
+  <script src="login.js" defer></script>
+</body>
+</html>

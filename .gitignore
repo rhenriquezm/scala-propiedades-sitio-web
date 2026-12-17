@@ -1,0 +1,13 @@
+# macOS / editores
+.DS_Store
+.vscode/
+.idea/
+
+# Secretos y datos de ejecución (nunca al repositorio)
+.env
+.env.*
+!.env.example
+servidor/datos/
+servidor/node_modules/
+servidor/error-arranque.log
+*.log
