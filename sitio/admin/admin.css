@@ -272,3 +272,81 @@ tbody tr:hover { background: #fcf8f3; }
 .perfil strong { font-size: .84rem; }
 .perfil small { font-size: .7rem; color: var(--cafe-suave); }
 .perfil-foto { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #ff8a3d, var(--naranja)); color: var(--noche); font-size: .78rem; font-weight: 800; }
+
+/* ---------- Pulido visual: espacios, menú y tarjetas ---------- */
+.panel-admin {
+  --fondo: #f6f3ee;
+  --radio-tarjeta: 18px;
+  --suave: 0 1px 2px rgba(43, 23, 5, .04), 0 6px 20px -12px rgba(43, 23, 5, .18);
+  background: var(--fondo);
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+
+/* Barra lateral: marca arriba, navegación al centro, salir al pie */
+.lateral { display: flex; flex-direction: column; padding: 28px 16px 22px; }
+.lateral-marca { gap: 12px; padding: 0 10px 24px; margin-bottom: 20px; }
+.lateral-marca img { height: 38px; }
+.lateral-marca strong { font-size: 1.7rem; letter-spacing: .02em; }
+.lateral-marca small { margin-top: 4px; font-size: .6rem; letter-spacing: .18em; }
+.lateral nav { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.lateral-item { padding: 11px 14px; border-radius: 10px; font-size: .88rem; font-weight: 600; line-height: 1.2; }
+.lateral-item::before { width: 19px; height: 19px; opacity: .85; }
+.lateral-item[aria-current="page"]::before { opacity: 1; color: var(--naranja); }
+.lateral-item[aria-current="page"] { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.lateral-item[aria-current="page"]::after { left: -16px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; }
+.lateral-item[href="../index.html"] { margin-top: 16px; position: relative; }
+.lateral-item[href="../index.html"]::after { content: ""; position: absolute; left: 14px; right: 14px; top: -9px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.lateral-item[data-salir] { margin-top: auto; border-top: 0; color: rgba(251, 247, 242, .6); }
+.lateral-item[data-salir]:hover { color: #ffab73; background: rgba(255, 117, 31, .1); }
+
+/* Zona principal: ancho fijo y centrada para que todo alinee */
+.principal { width: 100%; max-width: 1160px; margin-inline: auto; padding: clamp(18px, 2.6vw, 36px) clamp(16px, 3.4vw, 44px) 56px; }
+.principal .perfil { margin: 0 0 22px auto; padding: 5px 5px 5px 16px; gap: 10px; box-shadow: var(--suave); }
+.perfil-foto { width: 34px; height: 34px; font-size: .74rem; }
+.franja-mantenimiento { margin-bottom: 24px; padding: 12px 18px; border-radius: 14px; gap: 4px 12px; }
+.barra { align-items: flex-end; gap: 18px; margin-bottom: 28px; }
+.panel-admin h1 { font-size: 1.9rem; line-height: 1.15; }
+.barra p { margin-top: 6px; font-size: .86rem; font-weight: 500; }
+.barra p.pendiente { font-weight: 700; }
+.barra-acciones { gap: 10px; }
+.panel-admin .boton { border-radius: 10px; min-height: 42px; padding: 9px 20px; font-size: .84rem; }
+
+/* Tarjetas */
+.cifras { gap: 16px; margin-bottom: 24px; }
+.cifras li, .listado, .contenido details { border-radius: var(--radio-tarjeta); box-shadow: var(--suave); }
+.cifras li::before { width: 3px; opacity: 1; }
+.cifras span { display: block; margin-top: 2px; }
+.listado { padding: 20px; }
+.herramientas { margin-bottom: 12px; }
+th { padding: 12px 12px; }
+td { padding: 14px 12px; }
+
+/* Contenido del sitio: acordeones a todo el ancho, alineados con los botones */
+.contenido { max-width: none; gap: 12px; }
+.contenido details { padding: 0; overflow: hidden; }
+.contenido summary { padding: 20px 24px; font-size: 1.02rem; border-radius: var(--radio-tarjeta); transition: background .15s; }
+.contenido summary:hover { background: #fcf9f5; }
+.contenido summary::after { width: 9px; height: 9px; margin-right: 2px; margin-top: -4px; }
+.contenido summary:focus-visible { outline: 2px solid var(--naranja); outline-offset: -2px; }
+.contenido details[open] { border-color: rgba(255, 117, 31, .4); }
+.contenido details[open] summary { margin-bottom: 0; border-radius: var(--radio-tarjeta) var(--radio-tarjeta) 0 0; background: #fffaf5; }
+.contenido .cuerpo { padding: 22px 24px 26px; gap: 18px; }
+.contenido .elemento { padding: 16px; border-radius: 14px; }
+.contenido label { font-size: .78rem; }
+
+/* Panel de edición y ventanas */
+.cajon-cabecera, .cajon-pie { padding: 18px 28px; }
+.cajon-cuerpo { padding: 24px 28px; gap: 18px; }
+.cajon fieldset { padding: 20px; }
+
+@media (max-width: 1000px) {
+  .principal { padding-top: 16px; }
+  .principal .perfil { margin-bottom: 16px; }
+}
+@media (max-width: 760px) {
+  .barra { align-items: stretch; margin-bottom: 22px; }
+  .panel-admin h1 { font-size: 1.6rem; }
+  .contenido summary { padding: 17px 18px; }
+  .contenido .cuerpo { padding: 18px; }
+  .cajon-cabecera, .cajon-pie, .cajon-cuerpo { padding-inline: 18px; }
+}
