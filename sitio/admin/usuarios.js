@@ -68,6 +68,7 @@
           el("small", { text: "@" + u.usuario + (u.cargo ? " · " + u.cargo : "") })
         ])])]),
         el("td", { "data-titulo": "Correo" }, [el("span", { class: u.correo ? "" : "falta", text: u.correo || "Completar" })]),
+        el("td", { "data-titulo": "Rol" }, [el("span", { class: "marca-rol " + u.rol, text: u.rol === "admin" ? "Administrador" : "Editor" })]),
         el("td", { "data-titulo": "Teléfono", text: u.telefono || "—" }),
         el("td", { "data-titulo": "Estado" }, [el("div", { class: "estado-cuenta" }, [
           el("span", { class: "marca-op " + (u.activo ? "venta" : "arriendo"), text: u.activo ? "Activa" : "Desactivada" }),
@@ -119,6 +120,8 @@
     });
     cuenta.elements.usuario.readOnly = !!u;
     cuenta.elements.activo.checked = u ? u.activo : true;
+    cuenta.elements.rol.value = u ? u.rol : "editor";
+    cuenta.elements.rol.disabled = !!u && u.usuario === yo;   // nadie se quita su propio rol
     $("#campo-activo").hidden = !u || u.usuario === yo;
     $("#campos-alta").hidden = $("#campo-actual").hidden = !!u;
     $("#editor-titulo").textContent = u ? "Editar usuario" : "Nuevo usuario";
@@ -157,6 +160,7 @@
     e.preventDefault();
     var c = cuenta.elements, datos = {};
     ["nombre", "apellido", "correo", "telefono", "cargo"].forEach(function (k) { datos[k] = c[k].value.trim(); });
+    if (!c.rol.disabled) datos.rol = c.rol.value;
     if (!editando && c.clave.value !== c.repetir.value) {
       $("#error-cuenta").textContent = "Las contraseñas no coinciden.";
       return;

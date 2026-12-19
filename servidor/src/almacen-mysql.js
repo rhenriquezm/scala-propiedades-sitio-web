@@ -10,6 +10,7 @@ const PERFIL = {
   correo: "VARCHAR(120) NOT NULL DEFAULT ''", telefono: "VARCHAR(20) NOT NULL DEFAULT ''",
   cargo: "VARCHAR(50) NOT NULL DEFAULT ''", activo: 'TINYINT(1) NOT NULL DEFAULT 1',
   creado: 'BIGINT NOT NULL DEFAULT 0', acceso: 'BIGINT NOT NULL DEFAULT 0',
+  rol: "VARCHAR(10) NOT NULL DEFAULT 'admin'",
 };
 const CUENTA = ['usuario', 'sal', 'hash', ...Object.keys(PERFIL)];
 

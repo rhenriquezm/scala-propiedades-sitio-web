@@ -35,7 +35,11 @@
       if (!u) return;
       var nombre = ((u.nombre || "") + " " + (u.apellido || "")).trim() || u.usuario;
       perfil.querySelector("strong").textContent = nombre;
-      perfil.querySelector("small").textContent = u.cargo || (u.nombre ? "Administrador" : "Completa tus datos");
+      var esAdmin = u.rol === "admin";
+      perfil.querySelector("small").textContent = u.cargo || (u.nombre ? (esAdmin ? "Administrador" : "Editor") : "Completa tus datos");
+      // Los editores no gestionan usuarios: se les quita esa sección y su perfil lleva al cambio de contraseña.
+      perfil.href = esAdmin ? "usuarios.html" : "clave.html";
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="usuarios.html"]:not(.perfil)'), function (a) { a.hidden = !esAdmin; });
       perfil.querySelector(".perfil-foto").textContent = nombre.normalize("NFD").replace(/\p{M}/gu, "")
         .split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join("").toUpperCase();
       perfil.hidden = false;

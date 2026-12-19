@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cambiar contraseña | Scala Propiedades</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="panel-admin">
+  <aside class="lateral">
+    <div class="lateral-marca">
+      <img src="../assets/img/logo-escalera.png" alt="" width="213" height="240">
+      <span><strong>SCALA</strong><small>Administración</small></span>
+    </div>
+    <nav aria-label="Administración">
+      <a class="lateral-item" href="index.html">Propiedades</a>
+      <a class="lateral-item" href="contenido.html">Contenido</a>
+      <a class="lateral-item" href="usuarios.html">Usuarios</a>
+      <a class="lateral-item" href="clave.html" aria-current="page">Contraseña</a>
+      <a class="lateral-item" href="../index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" class="lateral-item" data-salir>Cerrar sesión</button>
+    </nav>
+  </aside>
+
+  <main class="principal">
+    <header class="barra">
+      <div>
+        <h1>Cambiar contraseña</h1>
+        <p id="estado" role="status">Elige una contraseña nueva para tu cuenta.</p>
+      </div>
+    </header>
+
+    <section class="listado tarjeta-clave" aria-label="Cambiar contraseña">
+      <form id="form-clave" novalidate>
+        <input type="text" name="usuario" id="usuario" autocomplete="username" hidden readonly>
+        <label>Contraseña actual *<input name="claveActual" type="password" maxlength="200" autocomplete="current-password" required></label>
+        <label>Contraseña nueva *<input name="claveNueva" type="password" maxlength="200" autocomplete="new-password" required aria-describedby="ayuda"></label>
+        <label>Repite la contraseña nueva *<input name="repetir" type="password" maxlength="200" autocomplete="new-password" required></label>
+        <p class="ayuda" id="ayuda">Mínimo 12 caracteres. Al cambiarla se cerrarán tus otras sesiones abiertas.</p>
+        <p class="mensaje-error" id="error-clave" role="alert"></p>
+        <button type="submit" class="boton boton-primario">Cambiar contraseña</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="aviso.js" defer></script>
+  <script src="clave.js" defer></script>
+</body>
+</html>

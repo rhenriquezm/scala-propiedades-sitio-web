@@ -384,3 +384,28 @@ td { padding: 14px 12px; }
 @media (max-width: 380px) {
   .lateral-item { font-size: .6rem; }
 }
+
+/* Cambiar contraseña */
+.lateral-item[href="clave.html"] { --i: var(--i-llave); }
+.tarjeta-clave { max-width: 480px; padding: 28px; }
+.tarjeta-clave form { display: grid; gap: 18px; }
+.tarjeta-clave label { display: block; font-size: .78rem; font-weight: 700; color: var(--cafe-suave); }
+.tarjeta-clave input { width: 100%; margin-top: 6px; }
+.tarjeta-clave .ayuda { font-size: .8rem; color: var(--cafe-suave); margin-top: -6px; }
+.tarjeta-clave .boton { justify-self: start; }
+@media (max-width: 760px) {
+  .tarjeta-clave { padding: 20px; max-width: none; }
+  .tarjeta-clave .boton { justify-self: stretch; }
+}
+@media (max-width: 480px) {
+  .lateral { padding-inline: 2px; }
+  .lateral nav { gap: 0; }
+  .lateral-item, .lateral-item[data-salir], .lateral-item[href="../index.html"] { font-size: .58rem; padding-inline: 0; letter-spacing: -.01em; }
+}
+
+/* Roles */
+.marca-rol { display: inline-block; font-size: .7rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: #f4ede4; color: var(--cafe); }
+.marca-rol.admin { background: var(--noche); color: #ffd9bf; }
+.lateral a[hidden] { display: none; }
+.aviso-dialogo select { width: 100%; margin-top: 6px; }
+.aviso-dialogo select:disabled { background: #f7f4f0; opacity: .8; }

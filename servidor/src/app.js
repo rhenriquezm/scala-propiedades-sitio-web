@@ -89,6 +89,9 @@ export async function crearApp(config, registrar = console.log) {
     const esClave = parte === '/clave';
     const actor = sesion.usuario;
     const anotar = (que, quien) => registrar(`${new Date().toISOString()} ${que} cuenta=${quien} por=${actor}`);
+    // Un editor solo puede cambiar su propia clave; el resto de las cuentas es cosa de administradores.
+    const propia = usuario === actor && esClave && req.method === 'PUT';
+    if (!propia && sesion.rol !== 'admin') throw new ErrorHttp(403, 'Solo un administrador puede gestionar usuarios.');
     if (!usuario && req.method === 'GET') return json(res, 200, { usuarios: await cuentas.listar(), yo: actor });
     if (!usuario && req.method === 'POST') {
       const datos = await cuerpoJson(req);
@@ -192,6 +195,12 @@ export async function crearApp(config, registrar = console.log) {
 
     const sesion = await sesiones.buscar(idSesion(req));
     if (!sesion) throw new ErrorHttp(401, 'Inicia sesión.');
+    // El rol se consulta en cada petición: un cambio de rol o una baja rigen de inmediato.
+    sesion.rol = await cuentas.rol(sesion.usuario);
+    if (!sesion.rol) {
+      await sesiones.cerrar(sesion.id);
+      throw new ErrorHttp(401, 'Inicia sesión.');
+    }
     if (req.method !== 'GET' && req.headers['x-csrf-token'] !== sesion.csrf) throw new ErrorHttp(403, 'La sesión no es válida. Recarga la página.');
 
     const cuenta = /^\/api\/usuarios(?:\/([a-z0-9._-]{3,32})(\/clave|\/estado)?)?$/.exec(ruta);
@@ -201,7 +210,7 @@ export async function crearApp(config, registrar = console.log) {
       case 'GET /api/sesion':
         {
         const yo = (await cuentas.listar()).find((u) => u.usuario === sesion.usuario);
-        return json(res, 200, { usuario: sesion.usuario, nombre: yo?.nombre, apellido: yo?.apellido, cargo: yo?.cargo, csrf: sesion.csrf });
+        return json(res, 200, { usuario: sesion.usuario, nombre: yo?.nombre, apellido: yo?.apellido, cargo: yo?.cargo, rol: sesion.rol, csrf: sesion.csrf });
       }
       case 'POST /api/logout':
         await sesiones.cerrar(sesion.id);
@@ -254,7 +263,12 @@ export async function crearApp(config, registrar = console.log) {
 
     const archivo = await resolver(config.sitio, ruta);
     const protegido = archivo && archivo.relativa.startsWith('admin/') && archivo.relativa.endsWith('.html') && archivo.relativa !== 'admin/login.html';
-    if (protegido && !(await sesiones.buscar(idSesion(req)))) return res.writeHead(302, { Location: '/admin/login.html', 'Cache-Control': 'no-store' }).end();
+    const sesionPagina = protegido ? await sesiones.buscar(idSesion(req)) : null;
+    if (protegido && !sesionPagina) return res.writeHead(302, { Location: '/admin/login.html', 'Cache-Control': 'no-store' }).end();
+    // La gestión de usuarios es solo para administradores.
+    if (protegido && archivo.relativa === 'admin/usuarios.html' && (await cuentas.rol(sesionPagina.usuario)) !== 'admin') {
+      return res.writeHead(302, { Location: '/admin/', 'Cache-Control': 'no-store' }).end();
+    }
     if (archivo) return enviar(req, res, archivo);
 
     const noEncontrada = await resolver(config.sitio, '/404.html');

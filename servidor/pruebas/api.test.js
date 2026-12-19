@@ -291,7 +291,42 @@ describe('cuentas de administrador', () => {
     assert.equal(yo, 'prueba');
     const creada = usuarios.find((u) => u.usuario === 'ana');
     assert.equal(creada.correo, 'ana@ejemplo.cl');
-    assert.deepEqual(Object.keys(creada), ['usuario', 'nombre', 'apellido', 'correo', 'telefono', 'cargo', 'activo', 'creado', 'acceso']);
+    assert.equal(creada.rol, 'editor');
+    assert.equal(usuarios.find((u) => u.usuario === 'prueba').rol, 'admin');
+    assert.deepEqual(Object.keys(creada), ['usuario', 'nombre', 'apellido', 'correo', 'telefono', 'cargo', 'rol', 'activo', 'creado', 'acceso']);
+  });
+
+  test('el editor trabaja con el contenido pero no gestiona usuarios', async () => {
+    const admin = { cookie, csrf };
+    assert.equal(await como('ana', NUEVA), 200);
+    assert.equal((await (await pedir('/api/sesion')).json()).rol, 'editor');
+    assert.equal((await pedir('/api/propiedades')).status, 200);
+    assert.equal((await pedir('/api/contenido')).status, 200);
+    assert.equal((await pedir('/api/usuarios')).status, 403);
+    assert.equal(await enviar('POST', '/api/usuarios', { ...ana, usuario: 'otra', clave: NUEVA, claveActual: NUEVA }), 403);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, rol: 'admin' }), 403);
+    assert.equal(await enviar('PUT', '/api/usuarios/prueba/clave', { claveActual: NUEVA, claveNueva: 'una-clave-larga-789' }), 403);
+    assert.equal(await enviar('DELETE', '/api/usuarios/prueba'), 403);
+    const pagina = await pedir('/admin/usuarios.html', { headers: { Cookie: cookie }, redirect: 'manual' });
+    assert.equal(pagina.status, 302);
+    ({ cookie, csrf } = admin);
+  });
+
+  test('un administrador cambia roles, salvo el propio, y rige de inmediato', async () => {
+    const admin = { cookie, csrf };
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, rol: 'jefe' }), 400);
+    assert.equal(await enviar('PUT', '/api/usuarios/prueba', { ...ana, correo: 'p@ejemplo.cl', rol: 'editor' }), 400);
+    assert.equal(await como('ana', NUEVA), 200);
+    const deAna = { cookie, csrf };
+    ({ cookie, csrf } = admin);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, rol: 'admin' }), 200);
+    ({ cookie, csrf } = deAna);
+    assert.equal((await pedir('/api/usuarios')).status, 200);
+    ({ cookie, csrf } = admin);
+    assert.equal(await enviar('PUT', '/api/usuarios/ana', { ...ana, rol: 'editor' }), 200);
+    ({ cookie, csrf } = deAna);
+    assert.equal((await pedir('/api/usuarios')).status, 403);
+    ({ cookie, csrf } = admin);
   });
 
   test('no permite eliminarse ni desactivarse', async () => {

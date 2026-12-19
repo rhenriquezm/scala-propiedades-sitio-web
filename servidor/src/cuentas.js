@@ -2,6 +2,10 @@
 import { ErrorDatos } from './comun.js';
 import { LARGO_MINIMO, cifrar, coincide, validarCredenciales } from './usuarios.js';
 
+export const ROLES = ['admin', 'editor'];
+// Las cuentas anteriores a los roles no tienen el campo: son administradoras.
+export const rolDe = (u) => (ROLES.includes(u?.rol) ? u.rol : 'admin');
+
 const PERFIL = [
   // campo, nombre visible, largo máximo, obligatorio
   ['nombre', 'El nombre', 50, true],
@@ -35,8 +39,15 @@ function claveNueva(clave, usuario) {
 }
 
 // Lo único que sale hacia el navegador: nunca la sal ni el hash.
-const publico = ({ usuario, nombre, apellido, correo, telefono, cargo, activo, creado, acceso }) =>
-  ({ usuario, nombre, apellido, correo, telefono, cargo, activo, creado, acceso });
+const publico = (u) => {
+  const { usuario, nombre, apellido, correo, telefono, cargo, activo, creado, acceso } = u;
+  return { usuario, nombre, apellido, correo, telefono, cargo, rol: rolDe(u), activo, creado, acceso };
+};
+
+function rolNuevo(valor) {
+  if (!ROLES.includes(valor)) throw new ErrorDatos('El rol no es válido.');
+  return valor;
+}
 
 function hallar(lista, usuario) {
   const u = lista.find((x) => x.usuario === usuario);
@@ -51,9 +62,12 @@ function correoLibre(lista, correo, usuario) {
 export function crearCuentas(config, almacen, registrar) {
   const { usuarios, sesiones } = almacen;
 
-  // Quien hace el cambio debe seguir activo al aplicarlo: así siempre queda un administrador.
-  const como = (actor, cambio) => usuarios.modificar((lista) => {
-    if (!lista.some((u) => u.usuario === actor && u.activo)) throw new ErrorDatos('Tu cuenta ya no está activa.');
+  // Quien hace el cambio debe seguir activo al aplicarlo. Gestionar cuentas exige además ser admin;
+  // así siempre queda un administrador (nadie puede quitarse su propio rol ni desactivarse).
+  const como = (actor, cambio, { propia = false } = {}) => usuarios.modificar((lista) => {
+    const yo = lista.find((u) => u.usuario === actor && u.activo);
+    if (!yo) throw new ErrorDatos('Tu cuenta ya no está activa.');
+    if (!propia && rolDe(yo) !== 'admin') throw new ErrorDatos('Solo un administrador puede gestionar cuentas.');
     return cambio(lista);
   });
 
@@ -65,7 +79,7 @@ export function crearCuentas(config, almacen, registrar) {
       const credencial = await cifrar(config.clave);
       await usuarios.modificar((lista) => {
         if (lista.length) return;
-        lista.push({ usuario, ...credencial, nombre: '', apellido: '', correo: '', telefono: '', cargo: '', activo: true, creado: Date.now(), acceso: 0 });
+        lista.push({ usuario, ...credencial, nombre: '', apellido: '', correo: '', telefono: '', cargo: '', rol: 'admin', activo: true, creado: Date.now(), acceso: 0 });
         registrar(`Usuario «${usuario}» creado. Ya puedes quitar SCALA_CLAVE.`);
       });
     },
@@ -76,6 +90,11 @@ export function crearCuentas(config, almacen, registrar) {
       return (await coincide(clave, u)) && u.activo ? u.usuario : null;
     },
 
+    async rol(usuario) {
+      const u = (await usuarios.listar()).find((x) => x.usuario === usuario);
+      return u && u.activo ? rolDe(u) : null;
+    },
+
     async listar() {
       return (await usuarios.listar()).map(publico).sort((a, b) => a.usuario.localeCompare(b.usuario));
     },
@@ -84,11 +103,12 @@ export function crearCuentas(config, almacen, registrar) {
       const usuario = typeof entrada.usuario === 'string' ? entrada.usuario.trim().toLowerCase() : '';
       if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(usuario)) throw new ErrorDatos('El usuario debe tener 3 a 32 letras, números, punto o guion.');
       const datos = perfil(entrada);
+      const rol = rolNuevo(entrada.rol ?? 'editor');
       const credencial = await cifrar(claveNueva(entrada.clave, usuario));
       await como(actor, (lista) => {
         if (lista.some((u) => u.usuario === usuario)) throw new ErrorDatos('Ese usuario ya existe.');
         correoLibre(lista, datos.correo, usuario);
-        lista.push({ usuario, ...credencial, ...datos, activo: true, creado: Date.now(), acceso: 0 });
+        lista.push({ usuario, ...credencial, ...datos, rol, activo: true, creado: Date.now(), acceso: 0 });
       });
     },
 
@@ -96,10 +116,12 @@ export function crearCuentas(config, almacen, registrar) {
       const datos = perfil(entrada);
       const activo = entrada.activo !== false;
       if (usuario === actor && !activo) throw new ErrorDatos('No puedes desactivar tu propia cuenta.');
+      const rol = entrada.rol === undefined ? undefined : rolNuevo(entrada.rol);
+      if (usuario === actor && rol && rol !== 'admin') throw new ErrorDatos('No puedes quitarte el rol de administrador.');
       await como(actor, (lista) => {
         const u = hallar(lista, usuario);
         correoLibre(lista, datos.correo, usuario);
-        Object.assign(u, datos, { activo });
+        Object.assign(u, datos, { activo, rol: rol ?? rolDe(u) });
       });
       if (!activo) await sesiones.cerrarUsuario(usuario);
     },
@@ -114,7 +136,7 @@ export function crearCuentas(config, almacen, registrar) {
     // Cierra las demás sesiones de la cuenta; la que hace el cambio propio se mantiene.
     async cambiarClave(actor, usuario, clave, sesionActual) {
       const credencial = await cifrar(claveNueva(clave, usuario));
-      await como(actor, (lista) => Object.assign(hallar(lista, usuario), credencial));
+      await como(actor, (lista) => Object.assign(hallar(lista, usuario), credencial), { propia: usuario === actor });
       await sesiones.cerrarUsuario(usuario, usuario === actor ? sesionActual : undefined);
     },
 
