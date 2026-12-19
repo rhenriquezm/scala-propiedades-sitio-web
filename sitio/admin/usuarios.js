@@ -40,6 +40,8 @@
       return r.json().catch(function () { return {}; }).then(function (datos) {
         if (r.ok) return datos;
         if (r.status === 401) location.replace("login.html");
+        // Un editor que llega a esta página (Apache la entrega sin pasar por Node) vuelve al inicio.
+        if (r.status === 403 && url === "/api/usuarios") location.replace("index.html");
         throw new Error(datos.error || "No se pudo completar la operación.");
       });
     });
@@ -70,10 +72,7 @@
         el("td", { "data-titulo": "Correo" }, [el("span", { class: u.correo ? "" : "falta", text: u.correo || "Completar" })]),
         el("td", { "data-titulo": "Rol" }, [el("span", { class: "marca-rol " + u.rol, text: u.rol === "admin" ? "Administrador" : "Editor" })]),
         el("td", { "data-titulo": "Teléfono", text: u.telefono || "—" }),
-        el("td", { "data-titulo": "Estado" }, [el("div", { class: "estado-cuenta" }, [
-          el("span", { class: "marca-op " + (u.activo ? "venta" : "arriendo"), text: u.activo ? "Activa" : "Desactivada" }),
-          propia ? null : botonEstado(u)
-        ])]),
+        el("td", { "data-titulo": "Estado" }, [interruptor(u, propia)]),
         el("td", { "data-titulo": "Último ingreso", text: u.acceso ? new Date(u.acceso).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) : "Nunca" }),
         el("td", {}, [el("div", { class: "botones-fila" }, [
           boton("✎", "Editar " + nombreDe(u), function () { abrir(u); }),
@@ -84,8 +83,17 @@
     }));
   }
 
-  function botonEstado(u) {
-    var b = el("button", { type: "button", class: "enlace", text: u.activo ? "Desactivar" : "Activar", "aria-label": (u.activo ? "Desactivar " : "Activar ") + nombreDe(u) });
+  // Interruptor encendido/apagado. En la cuenta propia queda fijo: nadie se desactiva a sí mismo.
+  function interruptor(u, propia) {
+    var b = el("button", { type: "button", class: "interruptor", role: "switch", "aria-checked": String(u.activo),
+      "aria-label": (u.activo ? "Desactivar " : "Activar ") + nombreDe(u) });
+    b.appendChild(el("span", { class: "pista", "aria-hidden": "true" }, [el("span", { class: "bola" })]));
+    b.appendChild(el("span", { class: "interruptor-texto", text: u.activo ? "Activa" : "Desactivada" }));
+    if (propia) {
+      b.disabled = true;
+      b.title = "No puedes desactivar tu propia cuenta";
+      return b;
+    }
     b.addEventListener("click", function () {
       if (!u.activo) return activar(u, true);
       preguntar("¿Desactivar esta cuenta?", nombreDe(u) + " no podrá entrar al panel y se cerrará su sesión. Puedes reactivarla cuando quieras.", "Desactivar",

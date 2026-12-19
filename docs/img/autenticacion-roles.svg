@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="700" viewBox="0 0 1240 700" font-family="Montserrat, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff751f"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#41260d}.h{font-size:14px;font-weight:700}.s{font-size:12px;fill:#6b5442}.g{font-size:12px;font-weight:700;fill:#6b5442;letter-spacing:.08em;text-transform:uppercase}.a{font-size:11.5px;fill:#41260d;font-weight:600}.k{font-size:12px;fill:#41260d;font-family:ui-monospace,Menlo,monospace}.ty{font-size:11px;fill:#6b5442;font-family:ui-monospace,Menlo,monospace}</style></defs>
+<rect width="1240" height="700" fill="#fbf7f2"/>
+<text x="32" y="46" class="t">Autenticación, sesiones y roles</text>
+<rect x="32" y="80" width="300" height="170" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M32,92 a12,12 0 0 1 12,-12 h276 a12,12 0 0 1 12,12 v18 h-300 z" fill="#41260d"/>
+<text x="48" y="103" class="h" fill="#fff">1. Inicio de sesión</text>
+<text x="48" y="132" class="s">POST /api/login {usuario, clave}</text>
+<text x="48" y="151" class="s">· Límite: 5 intentos por usuario+IP,</text>
+<text x="48" y="170" class="s">  20 por IP, bloqueo de 15 min</text>
+<text x="48" y="189" class="s">· Clave verificada con scrypt</text>
+<text x="48" y="208" class="s">· Solo cuentas activas entran</text>
+<rect x="470" y="80" width="300" height="170" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M470,92 a12,12 0 0 1 12,-12 h276 a12,12 0 0 1 12,12 v18 h-300 z" fill="#ff751f"/>
+<text x="486" y="103" class="h" fill="#fff">2. Sesión</text>
+<text x="486" y="132" class="s">Cookie HttpOnly + SameSite=Strict</text>
+<text x="486" y="151" class="s">(__Host-scala con HTTPS)</text>
+<text x="486" y="170" class="s">· En MySQL solo se guarda el SHA-256</text>
+<text x="486" y="189" class="s">  del identificador</text>
+<text x="486" y="208" class="s">· Expira a los 30 min sin uso o a las 8 h</text>
+<text x="486" y="227" class="s">· Token CSRF distinto por sesión</text>
+<rect x="908" y="80" width="300" height="170" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M908,92 a12,12 0 0 1 12,-12 h276 a12,12 0 0 1 12,12 v18 h-300 z" fill="#6b5442"/>
+<text x="924" y="103" class="h" fill="#fff">3. Cada petición /api/*</text>
+<text x="924" y="132" class="s">· Busca la sesión y su cuenta</text>
+<text x="924" y="151" class="s">· Resuelve el rol actual de la cuenta</text>
+<text x="924" y="170" class="s">  (un cambio de rol rige al instante)</text>
+<text x="924" y="189" class="s">· Métodos de escritura: exige X-CSRF-Token</text>
+<text x="924" y="208" class="s">  y mismo origen</text>
+<text x="924" y="227" class="s">· Cuenta desactivada o borrada → 401</text>
+<path d="M332,165 L470,165" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<path d="M770,165 L908,165" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="32" y="300" class="g" text-anchor="start">Permisos por rol</text>
+<rect x="32" y="316" width="1176" height="34" rx="8" fill="#2b1705"/>
+<text x="50" y="338" class="h" fill="#fff">Acción</text>
+<text x="640" y="338" class="h" fill="#fff">Admin</text>
+<text x="860" y="338" class="h" fill="#fff">Editor</text>
+<text x="1050" y="338" class="h" fill="#fff">Visitante</text>
+<rect x="32" y="350" width="1176" height="34" fill="#fff" stroke="#e0d0bd"/>
+<text x="50" y="372" class="s" style="fill:#41260d">Ver el sitio público y enviar el formulario de contacto</text>
+<text x="640" y="373" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="373" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="1050" y="373" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<rect x="32" y="384" width="1176" height="34" fill="#faf5ee" stroke="#e0d0bd"/>
+<text x="50" y="406" class="s" style="fill:#41260d">Editar propiedades (crear, editar, ordenar, fotos, video)</text>
+<text x="640" y="407" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="407" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="1050" y="407" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<rect x="32" y="418" width="1176" height="34" fill="#fff" stroke="#e0d0bd"/>
+<text x="50" y="440" class="s" style="fill:#41260d">Editar contenido del sitio y activar modo mantenimiento</text>
+<text x="640" y="441" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="441" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="1050" y="441" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<rect x="32" y="452" width="1176" height="34" fill="#faf5ee" stroke="#e0d0bd"/>
+<text x="50" y="474" class="s" style="fill:#41260d">Ver la vista previa (/vista-previa)</text>
+<text x="640" y="475" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="475" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="1050" y="475" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<rect x="32" y="486" width="1176" height="34" fill="#fff" stroke="#e0d0bd"/>
+<text x="50" y="508" class="s" style="fill:#41260d">Cambiar su propia contraseña (pide la actual)</text>
+<text x="640" y="509" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="509" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="1050" y="509" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<rect x="32" y="520" width="1176" height="34" fill="#faf5ee" stroke="#e0d0bd"/>
+<text x="50" y="542" class="s" style="fill:#41260d">Ver, crear, editar, activar/desactivar y eliminar usuarios</text>
+<text x="640" y="543" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="543" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<text x="1050" y="543" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<rect x="32" y="554" width="1176" height="34" fill="#fff" stroke="#e0d0bd"/>
+<text x="50" y="576" class="s" style="fill:#41260d">Cambiar roles y la contraseña de otras cuentas</text>
+<text x="640" y="577" font-size="16" font-weight="700" fill="#2e7d46">✓</text>
+<text x="860" y="577" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<text x="1050" y="577" font-size="16" font-weight="700" fill="#b9a894">—</text>
+<text x="32" y="630" class="s" text-anchor="start">Reglas: nadie puede quitarse su propio rol de admin, desactivarse ni eliminarse, así que siempre queda un administrador.</text>
+<text x="32" y="650" class="s" text-anchor="start">Las cuentas anteriores a los roles (sin campo rol) se tratan como admin. Una cuenta nueva sin rol explícito es editor.</text>
+</svg>

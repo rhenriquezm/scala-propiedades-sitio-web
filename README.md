@@ -12,6 +12,7 @@ Sitio web y panel de administración de [scalapropiedades.cl](https://scalapropi
 
 - `sitio/` — ver [sitio/README.md](sitio/README.md)
 - `servidor/` — ver [servidor/README.md](servidor/README.md)
+- Arquitectura, base de datos y roles — ver [docs/arquitectura.md](docs/arquitectura.md)
 - CI/CD y secretos — ver [docs/despliegue.md](docs/despliegue.md)
 
 ## Desarrollo local

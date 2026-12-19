@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="Montserrat, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff751f"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#41260d}.h{font-size:14px;font-weight:700}.s{font-size:12px;fill:#6b5442}.g{font-size:12px;font-weight:700;fill:#6b5442;letter-spacing:.08em;text-transform:uppercase}.a{font-size:11.5px;fill:#41260d;font-weight:600}.k{font-size:12px;fill:#41260d;font-family:ui-monospace,Menlo,monospace}.ty{font-size:11px;fill:#6b5442;font-family:ui-monospace,Menlo,monospace}</style></defs>
+<rect width="1240" height="800" fill="#fbf7f2"/>
+<text x="32" y="46" class="t">Esquema de base de datos (MySQL / MariaDB, utf8mb4, InnoDB)</text>
+<rect x="32" y="80" width="370" height="428" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M32,90 a10,10 0 0 1 10,-10 h350 a10,10 0 0 1 10,10 v24 h-370 z" fill="#41260d"/>
+<text x="46" y="102" class="h" fill="#fff">propiedades</text>
+<text x="46" y="134" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="76" y="134" class="k">id</text>
+<text x="388" y="134" class="ty" text-anchor="end">VARCHAR(60)</text>
+<text x="76" y="156" class="k">orden</text>
+<text x="388" y="156" class="ty" text-anchor="end">INT</text>
+<text x="76" y="178" class="k">operacion</text>
+<text x="388" y="178" class="ty" text-anchor="end">VARCHAR(10)</text>
+<text x="76" y="200" class="k">tipo</text>
+<text x="388" y="200" class="ty" text-anchor="end">VARCHAR(15)</text>
+<text x="76" y="222" class="k">titulo</text>
+<text x="388" y="222" class="ty" text-anchor="end">VARCHAR(90)</text>
+<text x="76" y="244" class="k">ubicacion</text>
+<text x="388" y="244" class="ty" text-anchor="end">VARCHAR(70)</text>
+<text x="76" y="266" class="k">direccion</text>
+<text x="388" y="266" class="ty" text-anchor="end">VARCHAR(90)</text>
+<text x="76" y="288" class="k">precio</text>
+<text x="388" y="288" class="ty" text-anchor="end">BIGINT</text>
+<text x="76" y="310" class="k">superficie</text>
+<text x="388" y="310" class="ty" text-anchor="end">VARCHAR(20)</text>
+<text x="76" y="332" class="k">uf</text>
+<text x="388" y="332" class="ty" text-anchor="end">INT NULL</text>
+<text x="76" y="354" class="k">dormitorios</text>
+<text x="388" y="354" class="ty" text-anchor="end">TINYINT NULL</text>
+<text x="76" y="376" class="k">banos</text>
+<text x="388" y="376" class="ty" text-anchor="end">TINYINT NULL</text>
+<text x="76" y="398" class="k">video</text>
+<text x="388" y="398" class="ty" text-anchor="end">VARCHAR(11)</text>
+<text x="76" y="420" class="k">portada</text>
+<text x="388" y="420" class="ty" text-anchor="end">VARCHAR(255) NULL</text>
+<text x="76" y="442" class="k">incrusta</text>
+<text x="388" y="442" class="ty" text-anchor="end">TINYINT(1) NULL</text>
+<text x="76" y="464" class="k">fotos</text>
+<text x="388" y="464" class="ty" text-anchor="end">TEXT (JSON)</text>
+<text x="76" y="486" class="k">datos</text>
+<text x="388" y="486" class="ty" text-anchor="end">TEXT (JSON)</text>
+<rect x="470" y="80" width="360" height="318" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M470,90 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v24 h-360 z" fill="#ff751f"/>
+<text x="484" y="102" class="h" fill="#fff">usuarios</text>
+<text x="484" y="134" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="514" y="134" class="k">usuario</text>
+<text x="816" y="134" class="ty" text-anchor="end">VARCHAR(32)</text>
+<text x="514" y="156" class="k">sal</text>
+<text x="816" y="156" class="ty" text-anchor="end">VARBINARY(16)</text>
+<text x="514" y="178" class="k">hash</text>
+<text x="816" y="178" class="ty" text-anchor="end">VARBINARY(64)</text>
+<text x="514" y="200" class="k">nombre</text>
+<text x="816" y="200" class="ty" text-anchor="end">VARCHAR(50)</text>
+<text x="514" y="222" class="k">apellido</text>
+<text x="816" y="222" class="ty" text-anchor="end">VARCHAR(50)</text>
+<text x="514" y="244" class="k">correo</text>
+<text x="816" y="244" class="ty" text-anchor="end">VARCHAR(120)</text>
+<text x="514" y="266" class="k">telefono</text>
+<text x="816" y="266" class="ty" text-anchor="end">VARCHAR(20)</text>
+<text x="514" y="288" class="k">cargo</text>
+<text x="816" y="288" class="ty" text-anchor="end">VARCHAR(50)</text>
+<text x="514" y="310" class="k">rol</text>
+<text x="816" y="310" class="ty" text-anchor="end">VARCHAR(10) &#x27;admin&#x27;</text>
+<text x="514" y="332" class="k">activo</text>
+<text x="816" y="332" class="ty" text-anchor="end">TINYINT(1) = 1</text>
+<text x="514" y="354" class="k">creado</text>
+<text x="816" y="354" class="ty" text-anchor="end">BIGINT (ms)</text>
+<text x="514" y="376" class="k">acceso</text>
+<text x="816" y="376" class="ty" text-anchor="end">BIGINT (ms)</text>
+<rect x="470" y="430" width="360" height="164" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M470,440 a10,10 0 0 1 10,-10 h340 a10,10 0 0 1 10,10 v24 h-360 z" fill="#6b5442"/>
+<text x="484" y="452" class="h" fill="#fff">sesiones</text>
+<text x="484" y="484" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="514" y="484" class="k">id</text>
+<text x="816" y="484" class="ty" text-anchor="end">CHAR(64) SHA-256</text>
+<text x="484" y="506" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">FK</text>
+<text x="514" y="506" class="k">usuario</text>
+<text x="816" y="506" class="ty" text-anchor="end">VARCHAR(32)</text>
+<text x="514" y="528" class="k">csrf</text>
+<text x="816" y="528" class="ty" text-anchor="end">CHAR(43)</text>
+<text x="514" y="550" class="k">creada</text>
+<text x="816" y="550" class="ty" text-anchor="end">BIGINT (ms)</text>
+<text x="514" y="572" class="k">ultimo</text>
+<text x="816" y="572" class="ty" text-anchor="end">BIGINT (ms)</text>
+<rect x="900" y="80" width="308" height="120" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M900,90 a10,10 0 0 1 10,-10 h288 a10,10 0 0 1 10,10 v24 h-308 z" fill="#41260d"/>
+<text x="914" y="102" class="h" fill="#fff">contenido</text>
+<text x="914" y="134" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="944" y="134" class="k">id</text>
+<text x="1194" y="134" class="ty" text-anchor="end">BIGINT AUTO_INC</text>
+<text x="944" y="156" class="k">creado</text>
+<text x="1194" y="156" class="ty" text-anchor="end">TIMESTAMP</text>
+<text x="944" y="178" class="k">datos</text>
+<text x="1194" y="178" class="ty" text-anchor="end">LONGTEXT (JSON)</text>
+<rect x="32" y="570" width="370" height="120" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M32,580 a10,10 0 0 1 10,-10 h350 a10,10 0 0 1 10,10 v24 h-370 z" fill="#41260d"/>
+<text x="46" y="592" class="h" fill="#fff">respaldos</text>
+<text x="46" y="624" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="76" y="624" class="k">id</text>
+<text x="388" y="624" class="ty" text-anchor="end">BIGINT AUTO_INC</text>
+<text x="76" y="646" class="k">creado</text>
+<text x="388" y="646" class="ty" text-anchor="end">TIMESTAMP</text>
+<text x="76" y="668" class="k">catalogo</text>
+<text x="388" y="668" class="ty" text-anchor="end">LONGTEXT (JSON)</text>
+<rect x="900" y="250" width="308" height="98" rx="10" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M900,260 a10,10 0 0 1 10,-10 h288 a10,10 0 0 1 10,10 v24 h-308 z" fill="#6b5442"/>
+<text x="914" y="272" class="h" fill="#fff">estado</text>
+<text x="914" y="304" class="ty" fill="#ff751f" style="fill:#ff751f;font-weight:700">PK</text>
+<text x="944" y="304" class="k">clave</text>
+<text x="1194" y="304" class="ty" text-anchor="end">VARCHAR(20)</text>
+<text x="944" y="326" class="k">valor</text>
+<text x="1194" y="326" class="ty" text-anchor="end">VARCHAR(20)</text>
+<path d="M650,430 L650,360" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="662" y="414" class="a">N sesiones : 1 usuario</text>
+<text x="662" y="428" class="a">ON DELETE CASCADE</text>
+<path d="M217,508 L217,570" fill="none" stroke="#ff751f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="232" y="534" class="a" text-anchor="start">copia JSON antes de cada guardado</text>
+<text x="232" y="549" class="a" text-anchor="start">(se conservan las últimas 30)</text>
+<rect x="900" y="390" width="308" height="208" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="916" y="413" class="h" fill="#41260d">Notas</text>
+<text x="916" y="442" class="s">· propiedades: se reescribe completa en</text>
+<text x="916" y="461" class="s">  cada guardado (orden = posición).</text>
+<text x="916" y="480" class="s">· contenido: cada guardado agrega una</text>
+<text x="916" y="499" class="s">  fila; la última es la vigente (máx. 31).</text>
+<text x="916" y="518" class="s">· estado: filas de bloqueo y marcas</text>
+<text x="916" y="537" class="s">  (catalogo, usuarios, contenido).</text>
+<text x="916" y="556" class="s">· Las columnas nuevas se agregan solas</text>
+<text x="916" y="575" class="s">  al arrancar (ALTER TABLE ADD COLUMN).</text>
+<rect x="470" y="620" width="360" height="151" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="486" y="643" class="h" fill="#41260d">Convenciones</text>
+<text x="486" y="672" class="s">· Fechas de cuentas y sesiones: milisegundos</text>
+<text x="486" y="691" class="s">  desde 1970 (BIGINT).</text>
+<text x="486" y="710" class="s">· fotos y datos de propiedades: JSON en texto.</text>
+<text x="486" y="729" class="s">· portada / incrusta nulos = valor por defecto.</text>
+<text x="486" y="748" class="s">· Todas las consultas usan parámetros (?).</text>
+</svg>

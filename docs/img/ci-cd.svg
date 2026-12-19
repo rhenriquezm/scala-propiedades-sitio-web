@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="520" viewBox="0 0 1240 520" font-family="Montserrat, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff751f"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#41260d}.h{font-size:14px;font-weight:700}.s{font-size:12px;fill:#6b5442}.g{font-size:12px;font-weight:700;fill:#6b5442;letter-spacing:.08em;text-transform:uppercase}.a{font-size:11.5px;fill:#41260d;font-weight:600}.k{font-size:12px;fill:#41260d;font-family:ui-monospace,Menlo,monospace}.ty{font-size:11px;fill:#6b5442;font-family:ui-monospace,Menlo,monospace}</style></defs>
+<rect width="1240" height="520" fill="#fbf7f2"/>
+<text x="32" y="46" class="t">CI/CD: de un cambio al sitio publicado</text>
+<rect x="32" y="90" width="212" height="140" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M32,102 a12,12 0 0 1 12,-12 h188 a12,12 0 0 1 12,12 v18 h-212 z" fill="#41260d"/>
+<text x="48" y="113" class="h" fill="#fff">1. Desarrollo</text>
+<text x="48" y="142" class="s">Rama + Pull Request</text>
+<text x="48" y="161" class="s">nvm use (Node 24.6)</text>
+<text x="48" y="180" class="s">npm test en local</text>
+<path d="M244,160 L272,160" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<rect x="272" y="90" width="212" height="140" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M272,102 a12,12 0 0 1 12,-12 h188 a12,12 0 0 1 12,12 v18 h-212 z" fill="#6b5442"/>
+<text x="288" y="113" class="h" fill="#fff">2. CI</text>
+<text x="288" y="142" class="s">npm ci + npm test</text>
+<text x="288" y="161" class="s">Sintaxis JS del sitio</text>
+<text x="288" y="180" class="s">Archivos obligatorios</text>
+<text x="288" y="199" class="s">Sin secretos versionados</text>
+<path d="M484,160 L512,160" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<rect x="512" y="90" width="212" height="140" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M512,102 a12,12 0 0 1 12,-12 h188 a12,12 0 0 1 12,12 v18 h-212 z" fill="#ff751f"/>
+<text x="528" y="113" class="h" fill="#fff">3. Merge a main</text>
+<text x="528" y="142" class="s">Dispara Deploy</text>
+<text x="528" y="161" class="s">Repite CI</text>
+<text x="528" y="180" class="s">Detecta qué cambió</text>
+<text x="528" y="199" class="s">(sitio/ y/o servidor/)</text>
+<path d="M724,160 L752,160" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<rect x="752" y="90" width="212" height="140" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M752,102 a12,12 0 0 1 12,-12 h188 a12,12 0 0 1 12,12 v18 h-212 z" fill="#41260d"/>
+<text x="768" y="113" class="h" fill="#fff">4. FTPS</text>
+<text x="768" y="142" class="s">Sube solo diferencias</text>
+<text x="768" y="161" class="s">Environment «produccion»</text>
+<text x="768" y="180" class="s">Secrets FTP_*</text>
+<path d="M964,160 L992,160" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<rect x="992" y="90" width="212" height="140" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M992,102 a12,12 0 0 1 12,-12 h188 a12,12 0 0 1 12,12 v18 h-212 z" fill="#6b5442"/>
+<text x="1008" y="113" class="h" fill="#fff">5. Producción</text>
+<text x="1008" y="142" class="s">public_html/ (sitio)</text>
+<text x="1008" y="161" class="s">scalapropiedades-app/</text>
+<text x="1008" y="180" class="s">tmp/restart.txt → reinicio</text>
+<text x="1008" y="199" class="s">Passenger</text>
+<rect x="32" y="280" width="572" height="200" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="48" y="303" class="h" fill="#41260d">No se sube (lo genera o guarda el panel en producción)</text>
+<text x="48" y="332" class="s">sitio/index.html, privacidad.html</text>
+<text x="48" y="351" class="s">sitio/css/contenido.css</text>
+<text x="48" y="370" class="s">sitio/assets/img/propiedades/**</text>
+<text x="48" y="389" class="s">sitio/.htaccess (lo administra cPanel: bloque Passenger)</text>
+<text x="48" y="408" class="s">servidor/.env, datos/, pruebas/, node_modules/</text>
+<text x="48" y="427" class="s"></text>
+<text x="48" y="446" class="s">Excepción: Run workflow → incluir_generados (primera vez o restaurar)</text>
+<rect x="636" y="280" width="572" height="200" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="652" y="303" class="h" fill="#41260d">Después de desplegar</text>
+<text x="652" y="332" class="s">· El diseño se cambia en servidor/plantillas/; al reiniciar la app</text>
+<text x="652" y="351" class="s">  se regeneran index.html y privacidad.html.</text>
+<text x="652" y="370" class="s">· Si cambió package.json o package-lock.json:</text>
+<text x="652" y="389" class="s">  cPanel → Setup Node.js App → Run NPM Install.</text>
+<text x="652" y="408" class="s">· Roles: la columna «rol» se agrega sola en MySQL y las</text>
+<text x="652" y="427" class="s">  cuentas existentes quedan como admin.</text>
+</svg>

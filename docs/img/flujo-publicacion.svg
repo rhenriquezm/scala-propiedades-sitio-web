@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="640" viewBox="0 0 1240 640" font-family="Montserrat, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff751f"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#41260d}.h{font-size:14px;font-weight:700}.s{font-size:12px;fill:#6b5442}.g{font-size:12px;font-weight:700;fill:#6b5442;letter-spacing:.08em;text-transform:uppercase}.a{font-size:11.5px;fill:#41260d;font-weight:600}.k{font-size:12px;fill:#41260d;font-family:ui-monospace,Menlo,monospace}.ty{font-size:11px;fill:#6b5442;font-family:ui-monospace,Menlo,monospace}</style></defs>
+<rect width="1240" height="640" fill="#fbf7f2"/>
+<text x="32" y="46" class="t">Flujo: editar y publicar contenido del sitio</text>
+<rect x="10" y="84" width="170" height="30" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M10,96 a12,12 0 0 1 12,-12 h146 a12,12 0 0 1 12,12 v18 h-170 z" fill="#41260d"/>
+<text x="26" y="107" class="h" fill="#fff">Panel (navegador)</text>
+<line x1="95" y1="114" x2="95" y2="610" stroke="#e0d0bd" stroke-width="2" stroke-dasharray="4 5"/>
+<rect x="340" y="84" width="170" height="30" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M340,96 a12,12 0 0 1 12,-12 h146 a12,12 0 0 1 12,12 v18 h-170 z" fill="#ff751f"/>
+<text x="356" y="107" class="h" fill="#fff">API Node</text>
+<line x1="425" y1="114" x2="425" y2="610" stroke="#e0d0bd" stroke-width="2" stroke-dasharray="4 5"/>
+<rect x="670" y="84" width="170" height="30" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M670,96 a12,12 0 0 1 12,-12 h146 a12,12 0 0 1 12,12 v18 h-170 z" fill="#41260d"/>
+<text x="686" y="107" class="h" fill="#fff">MySQL</text>
+<line x1="755" y1="114" x2="755" y2="610" stroke="#e0d0bd" stroke-width="2" stroke-dasharray="4 5"/>
+<rect x="980" y="84" width="170" height="30" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M980,96 a12,12 0 0 1 12,-12 h146 a12,12 0 0 1 12,12 v18 h-170 z" fill="#41260d"/>
+<text x="996" y="107" class="h" fill="#fff">public_html/</text>
+<line x1="1065" y1="114" x2="1065" y2="610" stroke="#e0d0bd" stroke-width="2" stroke-dasharray="4 5"/>
+<path d="M95,150 L425,150" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="260.0" y="142" class="a" text-anchor="middle">GET /api/contenido</text>
+<path d="M425,185 L755,185" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="590.0" y="177" class="a" text-anchor="middle">lee la última versión</text>
+<path d="M425,220 L95,220" fill="none" stroke="#ff751f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="260.0" y="212" class="a" text-anchor="middle">contenido + versión (huella SHA-256)</text>
+<rect x="20" y="240" width="1190" height="26" rx="6" fill="#f3e9dd"/>
+<text x="615" y="258" class="s" text-anchor="middle">La persona edita en los acordeones (Datos generales, Portada, Nosotros, Servicios, Equipo…)</text>
+<path d="M95,300 L425,300" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="260.0" y="292" class="a" text-anchor="middle">PUT /api/contenido + X-CSRF-Token + versión</text>
+<text x="440" y="330" class="s" text-anchor="start">Valida cada campo con ESQUEMA</text>
+<path d="M425,365 L755,365" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="590.0" y="357" class="a" text-anchor="middle">INSERT en contenido (BEGIN … COMMIT)</text>
+<text x="755" y="390" class="s" text-anchor="start">Se rechaza (409) si la versión cambió</text>
+<text x="755" y="408" class="s" text-anchor="start">Se conservan 30 versiones anteriores</text>
+<path d="M425,445 L1065,445" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="745.0" y="437" class="a" text-anchor="middle">regenera index.html, privacidad.html, contenido.css</text>
+<path d="M425,500 L95,500" fill="none" stroke="#ff751f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="260.0" y="492" class="a" text-anchor="middle">200 OK → «Contenido publicado»</text>
+<text x="615" y="600" class="s" text-anchor="middle">El visitante recibe la página nueva al recargar (Apache la sirve como archivo estático).</text>
+</svg>

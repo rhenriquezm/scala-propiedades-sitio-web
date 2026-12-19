@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="Montserrat, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff751f"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#41260d}.h{font-size:14px;font-weight:700}.s{font-size:12px;fill:#6b5442}.g{font-size:12px;font-weight:700;fill:#6b5442;letter-spacing:.08em;text-transform:uppercase}.a{font-size:11.5px;fill:#41260d;font-weight:600}.k{font-size:12px;fill:#41260d;font-family:ui-monospace,Menlo,monospace}.ty{font-size:11px;fill:#6b5442;font-family:ui-monospace,Menlo,monospace}</style></defs>
+<rect width="1240" height="800" fill="#fbf7f2"/>
+<text x="32" y="46" class="t">Arquitectura general</text>
+<rect x="32" y="70" width="300" height="110" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M32,82 a12,12 0 0 1 12,-12 h276 a12,12 0 0 1 12,12 v18 h-300 z" fill="#41260d"/>
+<text x="48" y="93" class="h" fill="#fff">Visitante</text>
+<text x="48" y="122" class="s">Navegador. Ve el sitio público,</text>
+<text x="48" y="141" class="s">consulta propiedades y escribe</text>
+<text x="48" y="160" class="s">por el formulario de contacto</text>
+<rect x="500" y="70" width="250" height="110" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M500,82 a12,12 0 0 1 12,-12 h226 a12,12 0 0 1 12,12 v18 h-250 z" fill="#ff751f"/>
+<text x="516" y="93" class="h" fill="#fff">Administrador / Editor</text>
+<text x="516" y="122" class="s">Navegador. Entra a /admin/</text>
+<text x="516" y="141" class="s">con usuario y clave</text>
+<rect x="960" y="70" width="248" height="110" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M960,82 a12,12 0 0 1 12,-12 h224 a12,12 0 0 1 12,12 v18 h-248 z" fill="#6b5442"/>
+<text x="976" y="93" class="h" fill="#fff">GitHub</text>
+<text x="976" y="122" class="s">Repositorio, CI y Deploy</text>
+<text x="976" y="141" class="s">(GitHub Actions)</text>
+<rect x="32" y="230" width="1176" height="350" rx="16" fill="#f3e9dd" fill-opacity=".55" stroke="#6b5442" stroke-dasharray="6 5" stroke-width="1.3"/>
+<text x="48" y="566" class="g">Hosting cPanel · scalapropiedades.cl</text>
+<rect x="56" y="266" width="300" height="110" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M56,278 a12,12 0 0 1 12,-12 h276 a12,12 0 0 1 12,12 v18 h-300 z" fill="#41260d"/>
+<text x="72" y="289" class="h" fill="#fff">Apache · public_html/</text>
+<text x="72" y="318" class="s">HTML, CSS y JS del sitio (sitio/)</text>
+<text x="72" y="337" class="s">.htaccess: HTTPS y cabeceras</text>
+<text x="72" y="356" class="s">Panel estático: /admin/*.html</text>
+<rect x="470" y="266" width="400" height="120" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<path d="M470,278 a12,12 0 0 1 12,-12 h376 a12,12 0 0 1 12,12 v18 h-400 z" fill="#ff751f"/>
+<text x="486" y="289" class="h" fill="#fff">Node 24 · scalapropiedades-app/</text>
+<text x="486" y="318" class="s">Corre bajo Passenger (cPanel)</text>
+<text x="486" y="337" class="s">API REST /api/* y /vista-previa</text>
+<text x="486" y="356" class="s">Cuentas, roles y sesiones</text>
+<text x="486" y="375" class="s">Validación y generador de páginas</text>
+<rect x="960" y="266" width="232" height="110" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="976" y="289" class="h" fill="#41260d">FTPS (despliegue)</text>
+<text x="976" y="318" class="s">sitio/ → public_html/</text>
+<text x="976" y="337" class="s">servidor/ → scalapropiedades-app/</text>
+<text x="976" y="356" class="s">Reinicio: tmp/restart.txt</text>
+<rect x="56" y="446" width="300" height="100" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="72" y="469" class="h" fill="#41260d">Archivos del sitio (generados)</text>
+<text x="72" y="498" class="s">index.html, privacidad.html</text>
+<text x="72" y="517" class="s">css/contenido.css</text>
+<text x="72" y="536" class="s">assets/img/propiedades/ (fotos)</text>
+<rect x="470" y="446" width="200" height="100" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="486" y="469" class="h" fill="#41260d">MySQL / MariaDB</text>
+<text x="486" y="498" class="s">propiedades · contenido</text>
+<text x="486" y="517" class="s">usuarios · sesiones</text>
+<text x="486" y="536" class="s">respaldos · estado</text>
+<rect x="690" y="446" width="180" height="100" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="706" y="469" class="h" fill="#41260d">Correo SMTP</text>
+<text x="706" y="498" class="s">Casilla del hosting</text>
+<text x="706" y="517" class="s">Recibe las consultas</text>
+<text x="706" y="536" class="s">del formulario</text>
+<path d="M147,180 L147,266" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="160" y="212" class="a" text-anchor="start">HTTPS: páginas,</text>
+<text x="160" y="227" class="a" text-anchor="start">imágenes, estilos</text>
+<path d="M332,150 L540,266" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="372" y="200" class="a" text-anchor="start">/api/publico/propiedades</text>
+<text x="372" y="215" class="a" text-anchor="start">/api/publico/contacto</text>
+<path d="M660,180 L660,266" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="674" y="212" class="a" text-anchor="start">Sesión + token CSRF</text>
+<text x="674" y="227" class="a" text-anchor="start">(/api/*)</text>
+<path d="M1076,180 L1076,266" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="1090" y="220" class="a" text-anchor="start">push a main</text>
+<path d="M356,326 L470,326" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="413" y="304" class="a" text-anchor="middle">Passenger deriva</text>
+<text x="413" y="319" class="a" text-anchor="middle">/api/*</text>
+<path d="M960,326 L870,326" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="915" y="304" class="a" text-anchor="middle">sube archivos</text>
+<text x="915" y="319" class="a" text-anchor="middle">y reinicia</text>
+<path d="M520,386 L520,416 L250,416 L250,446" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="385" y="408" class="a" text-anchor="middle">escribe al publicar</text>
+<path d="M580,386 L580,446" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="592" y="410" class="a" text-anchor="start">consultas SQL</text>
+<text x="592" y="425" class="a" text-anchor="start">parametrizadas</text>
+<path d="M780,386 L780,446" fill="none" stroke="#ff751f" stroke-width="2"  marker-end="url(#f)"/>
+<text x="792" y="420" class="a" text-anchor="start">envía correo</text>
+<rect x="32" y="610" width="1176" height="151" rx="12" fill="#fff" stroke="#e0d0bd" stroke-width="1.5"/>
+<text x="48" y="633" class="h" fill="#41260d">Cómo se conectan las piezas</text>
+<text x="48" y="662" class="s">1. El sitio público es estático: Apache lo entrega directo. Solo el catálogo de propiedades y el formulario de contacto llaman a la API (sin sesión, solo lectura / envío limitado).</text>
+<text x="48" y="681" class="s">2. El panel (/admin/) usa la API con cookie de sesión HttpOnly y token CSRF. El rol de la cuenta (admin o editor) se consulta en cada petición.</text>
+<text x="48" y="700" class="s">3. Al publicar contenido, Node guarda en MySQL y vuelve a generar index.html, privacidad.html y contenido.css en public_html/.</text>
+<text x="48" y="719" class="s">4. Las fotos de propiedades se guardan como archivos en assets/img/propiedades/; la base solo guarda su ruta.</text>
+<text x="48" y="738" class="s">5. En desarrollo local, sin BD_NOMBRE, Node guarda todo en archivos (servidor/datos/) y sirve también el sitio estático.</text>
+</svg>
