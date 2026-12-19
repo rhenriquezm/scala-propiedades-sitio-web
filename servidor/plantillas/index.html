@@ -142,13 +142,19 @@
           <p class="sobretitulo">{{contacto.sobretitulo}}</p>
           <h2>{{contacto.titulo}}</h2>
           <address>
-            <dl>
-              <dt>Oficina</dt>
-              <dd><a href="https://www.google.com/maps/search/?api=1&amp;query={{mapa}}" target="_blank" rel="noopener noreferrer">{{direccion}}</a></dd>
-              <dt>Correo</dt>
-              <dd><a href="mailto:{{general.correo}}">{{general.correo}}</a></dd>
-              <dt>Teléfonos</dt>
-              <dd>{{#telefonos}}{{{antes}}}<a href="tel:{{enlace}}">{{texto}}</a>{{/telefonos}}</dd>
+            <dl class="datos-contacto">
+              <div class="dato dato-oficina">
+                <dt>Oficina</dt>
+                <dd><a href="https://www.google.com/maps/search/?api=1&amp;query={{mapa}}" target="_blank" rel="noopener noreferrer">{{direccion}}</a><small>Ver en el mapa</small></dd>
+              </div>
+              <div class="dato dato-correo">
+                <dt>Correo</dt>
+                <dd><a href="mailto:{{general.correo}}">{{general.correo}}</a></dd>
+              </div>
+              <div class="dato dato-telefonos">
+                <dt>Teléfonos</dt>
+                <dd class="telefonos">{{#telefonos}}{{{antes}}}<a href="tel:{{enlace}}">{{texto}}</a>{{/telefonos}}</dd>
+              </div>
             </dl>
           </address>
         </div>
