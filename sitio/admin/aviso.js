@@ -1,5 +1,5 @@
 // Común a todas las pantallas del panel: perfil, franja de mantenimiento y avisos emergentes.
-// avisar("Guardado") o avisar("Falló", true).
+// avisar("Guardado"), avisar("Falló", true) o avisar("Título", false, "Detalle que explica qué pasó").
 (function () {
   "use strict";
 
@@ -47,14 +47,22 @@
   };
   window.actualizarPerfil();
 
-  window.avisar = function (mensaje, error) {
+  window.avisar = function (mensaje, error, detalle) {
     var aviso = document.createElement("div");
     aviso.className = "aviso-flotante" + (error ? " error" : "");
     var marca = document.createElement("b");
     marca.textContent = error ? "!" : "✓";
     marca.setAttribute("aria-hidden", "true");
     var texto = document.createElement("span");
-    texto.textContent = mensaje;
+    texto.className = "aviso-texto";
+    var titulo = document.createElement("strong");
+    titulo.textContent = mensaje;
+    texto.appendChild(titulo);
+    if (detalle) {
+      var pie = document.createElement("small");
+      pie.textContent = detalle;
+      texto.appendChild(pie);
+    }
     var cerrar = document.createElement("button");
     cerrar.type = "button";
     cerrar.textContent = "×";

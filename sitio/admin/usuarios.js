@@ -42,7 +42,9 @@
         if (r.status === 401) location.replace("login.html");
         // Un editor que llega a esta página (Apache la entrega sin pasar por Node) vuelve al inicio.
         if (r.status === 403 && url === "/api/usuarios") location.replace("index.html");
-        throw new Error(datos.error || "No se pudo completar la operación.");
+        throw new Error(datos.error || (r.status === 403 ? "No tienes permiso para hacer esto."
+          : r.status >= 500 ? "El servidor tuvo un problema. Intenta de nuevo en unos minutos."
+          : "No se pudo completar la acción. Intenta de nuevo."));
       });
     });
   }
@@ -55,9 +57,17 @@
     });
   }
 
-  function listo(mensaje) {
-    return cargar().then(function () { estado(mensaje); avisar(mensaje); actualizarPerfil(); });
+  var AYUDA = "Los administradores gestionan cuentas y roles; los editores solo editan propiedades y contenido.";
+
+  // Tras una acción: refresca la lista y avisa con un mensaje breve y, si ayuda, un detalle.
+  function listo(titulo, detalle) {
+    return cargar().then(function () {
+      estado(AYUDA);
+      if (titulo) avisar(titulo, false, detalle);
+      actualizarPerfil();
+    });
   }
+  function fallo(titulo, e) { avisar(titulo, true, e.message); }
 
   function nombreDe(u) { return (u.nombre + " " + u.apellido).trim() || u.usuario; }
 
@@ -95,17 +105,24 @@
       return b;
     }
     b.addEventListener("click", function () {
-      if (!u.activo) return activar(u, true);
+      if (!u.activo) return activar(u, true, b);
       preguntar("¿Desactivar esta cuenta?", nombreDe(u) + " no podrá entrar al panel y se cerrará su sesión. Puedes reactivarla cuando quieras.", "Desactivar",
-        function () { activar(u, false); });
+        function () { activar(u, false, b); });
     });
     return b;
   }
 
-  function activar(u, activo) {
+  function activar(u, activo, interruptor) {
+    interruptor.disabled = true;   // evita doble clic y el salto del interruptor mientras responde
     api("PUT", "/api/usuarios/" + encodeURIComponent(u.usuario) + "/estado", { activo: activo })
-      .then(function () { return listo(activo ? "Cuenta activada." : "Cuenta desactivada."); })
-      .catch(function (e) { estado(e.message, true); avisar(e.message, true); });
+      .then(function () {
+        return listo(activo ? "Cuenta de " + nombreDe(u) + " activada" : "Cuenta de " + nombreDe(u) + " desactivada",
+          activo ? "Ya puede entrar al panel." : "Ya no puede entrar y se cerró su sesión.");
+      })
+      .catch(function (e) {
+        interruptor.disabled = false;
+        fallo("No se pudo " + (activo ? "activar" : "desactivar") + " la cuenta de " + nombreDe(u), e);
+      });
   }
 
   function preguntar(titulo, texto, accion, alAceptar) {
@@ -147,19 +164,19 @@
   function eliminar(u) {
     preguntar("¿Eliminar esta cuenta?", nombreDe(u) + " (@" + u.usuario + ") ya no podrá entrar al panel.", "Eliminar", function () {
       api("DELETE", "/api/usuarios/" + encodeURIComponent(u.usuario))
-        .then(function () { return listo("Cuenta eliminada."); })
-        .catch(function (e) { estado(e.message, true); });
+        .then(function () { return listo("Cuenta de " + nombreDe(u) + " eliminada"); })
+        .catch(function (e) { fallo("No se pudo eliminar la cuenta de " + nombreDe(u), e); });
     });
   }
 
   // Envía un formulario sin permitir doble clic y muestra el error dentro del diálogo.
-  function enviar(form, error, dialogo, peticion, mensaje) {
+  function enviar(form, error, dialogo, peticion, titulo, detalle) {
     var b = form.querySelector("[type=submit]");
     b.disabled = true;
     error.textContent = "";
     peticion().then(function () {
       $(dialogo).close();
-      return listo(mensaje);
+      return listo(titulo, detalle);
     }).catch(function (e) { error.textContent = e.message; })
       .then(function () { b.disabled = false; });
   }
@@ -182,7 +199,9 @@
       datos.clave = c.clave.value;
       datos.claveActual = c.claveActual.value;
       return api("POST", "/api/usuarios", datos);
-    }, editando ? "Cambios guardados." : "Usuario creado.");
+    }, editando ? "Cambios guardados" : "Usuario creado",
+      editando ? "Se actualizó la cuenta de " + nombreDe({ nombre: datos.nombre, apellido: datos.apellido, usuario: editando }) + "."
+        : datos.usuario.toLowerCase() + " ya puede entrar al panel con la contraseña que definiste.");
   });
 
   clave.addEventListener("submit", function (e) {
@@ -195,7 +214,8 @@
     enviar(clave, $("#error-clave"), "#cambio", function () {
       return api("PUT", "/api/usuarios/" + encodeURIComponent(cambiando) + "/clave",
         { claveActual: c.claveActual.value, claveNueva: c.claveNueva.value });
-    }, "Contraseña actualizada.");
+    }, cambiando === yo ? "Tu contraseña se actualizó" : "Contraseña de " + cambiando + " actualizada",
+      cambiando === yo ? "Se cerraron tus otras sesiones abiertas." : "Se cerró su sesión abierta; deberá entrar con la nueva.");
   });
 
   function todos(selector, accion) {
@@ -214,6 +234,6 @@
 
   api("GET", "/api/sesion").then(function (r) {
     csrf = r.csrf;
-    return listo("Todas las cuentas tienen acceso completo al panel.");
+    return listo();
   }).catch(function (e) { estado(e.message, true); });
 })();

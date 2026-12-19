@@ -423,3 +423,24 @@ td { padding: 14px 12px; }
 .interruptor:disabled .pista { opacity: .55; }
 .interruptor[aria-checked="false"] .interruptor-texto { color: var(--cafe-suave); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .interruptor .pista, .interruptor .bola { transition: none; } }
+
+/* Interruptor: ancho fijo para que la fila no salte al cambiar de «Activa» a «Desactivada» */
+.interruptor-texto { min-width: 6.6rem; text-align: left; }
+.panel-admin td[data-titulo="Estado"] { white-space: nowrap; }
+.interruptor:disabled[aria-checked] { opacity: 1; }
+.interruptor:disabled:not([title]) { cursor: progress; }
+
+/* Avisos emergentes: título claro y, debajo, el detalle */
+.avisos { right: 20px; bottom: 20px; left: 20px; }
+.aviso-flotante { align-items: flex-start; gap: 12px; max-width: 420px; padding: 14px 10px 14px 14px; border: 1px solid var(--linea); border-left: 0; border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(43, 23, 5, .45), 0 2px 6px rgba(43, 23, 5, .08); position: relative; overflow: hidden; }
+.aviso-flotante::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: #2e9b57; }
+.aviso-flotante.error::before { background: #c0391b; }
+.aviso-flotante b { width: 26px; height: 26px; margin-top: 1px; font-size: .85rem; background: #2e9b57; }
+.aviso-flotante.error b { background: #c0391b; }
+.aviso-texto { display: grid; gap: 3px; min-width: 0; padding-top: 3px; }
+.aviso-texto strong { font-size: .88rem; font-weight: 700; line-height: 1.3; }
+.aviso-texto small { font-size: .78rem; font-weight: 500; line-height: 1.4; color: var(--cafe-suave); }
+.aviso-flotante button { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; color: var(--cafe-suave); font-size: 1.15rem; line-height: 1; }
+.aviso-flotante button:hover { background: #f4ede4; color: var(--cafe); }
+@media (max-width: 480px) { .avisos { justify-content: stretch; } .aviso-flotante { max-width: none; width: 100%; } }
+.interruptor:disabled:not([title]) .pista { opacity: 1; }

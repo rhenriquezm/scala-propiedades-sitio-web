@@ -44,8 +44,8 @@
       { claveActual: c.claveActual.value, claveNueva: c.claveNueva.value })
       .then(function () {
         form.reset();
-        estado("Contraseña actualizada.");
-        if (window.avisar) window.avisar("Contraseña actualizada.");
+        estado("Elige una contraseña nueva para tu cuenta.");
+        if (window.avisar) window.avisar("Tu contraseña se actualizó", false, "Se cerraron tus otras sesiones abiertas.");
       })
       .catch(function (err) { error.textContent = err.message; })
       .then(function () { envio.disabled = false; });
