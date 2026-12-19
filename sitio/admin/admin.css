@@ -283,7 +283,8 @@ tbody tr:hover { background: #fcf8f3; }
 }
 
 /* Barra lateral: marca arriba, navegación al centro, salir al pie */
-.lateral { display: flex; flex-direction: column; padding: 28px 16px 22px; }
+.lateral { flex-direction: column; padding: 28px 16px 22px; }
+@media (min-width: 1001px) { .lateral { display: flex; } }
 .lateral-marca { gap: 12px; padding: 0 10px 24px; margin-bottom: 20px; }
 .lateral-marca img { height: 38px; }
 .lateral-marca strong { font-size: 1.7rem; letter-spacing: .02em; }
@@ -349,4 +350,37 @@ td { padding: 14px 12px; }
   .contenido summary { padding: 17px 18px; }
   .contenido .cuerpo { padding: 18px; }
   .cajon-cabecera, .cajon-pie, .cajon-cuerpo { padding-inline: 18px; }
+}
+
+/* ---------- Móvil y tableta: menú como barra inferior ---------- */
+@media (max-width: 1000px) {
+  .panel-admin { display: block; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .lateral { position: fixed; z-index: 40; inset: auto 0 0 0; top: auto; height: auto; display: block; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--noche); border-top: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, .5); }
+  .lateral-marca { display: none; }
+  .lateral nav { flex-direction: row; justify-content: space-around; gap: 2px; }
+  .lateral-item, .lateral-item[data-salir], .lateral-item[href="../index.html"] { flex: 1 1 0; min-width: 0; margin: 0; flex-direction: column; justify-content: center; gap: 4px; width: auto; padding: 8px 2px; border-radius: 10px; font-size: .66rem; text-align: center; white-space: nowrap; }
+  .lateral-item::before { width: 22px; height: 22px; }
+  .lateral-item[href="../index.html"]::after { display: none; }
+  .lateral-item[aria-current="page"] { box-shadow: none; background: rgba(255, 117, 31, .16); }
+  .lateral-item[aria-current="page"]::after { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+  .solo-movil, .panel-admin .solo-movil { display: none; }
+  .principal { padding: 16px 16px 24px; }
+  .principal .perfil { margin-bottom: 14px; }
+}
+@media (max-width: 760px) {
+  .barra { gap: 14px; }
+  .barra > div:first-child { width: 100%; }
+  .panel-admin .barra-acciones { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .panel-admin .barra-acciones .boton { width: 100%; }
+  .cifras { gap: 10px; }
+  .cifras li { padding: 14px 16px; }
+  .cifras strong { font-size: 1.6rem; }
+  .listado { padding: 14px; }
+  .franja-mantenimiento a { margin-left: 0; }
+  .cajon { width: 100%; }
+  .aviso-dialogo { padding: 20px; }
+  .avisos { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .lateral-item { font-size: .6rem; }
 }
