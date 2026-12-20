@@ -88,6 +88,12 @@ a:hover .play, button:hover .play { scale: 1.1; }
 input, select, textarea { display: block; width: 100%; min-height: 52px; padding: 13px 18px; border: 1.5px solid var(--borde); border-radius: 16px; background: var(--crema); color: var(--cafe); font: 500 1rem "Montserrat", system-ui, sans-serif; letter-spacing: normal; text-transform: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--naranja); }
 textarea { resize: vertical; }
+/* Selectores: flecha propia (chevron) en lugar de la nativa */
+select { -webkit-appearance: none; appearance: none; padding-right: 46px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%2341260d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 16px 16px; text-overflow: ellipsis; cursor: pointer; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+select:hover:not(:disabled) { border-color: var(--naranja); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23a84300' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select:focus, select:focus-visible { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23a84300' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select:disabled { cursor: not-allowed; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23a89a8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select::-ms-expand { display: none; }
 .campo input { padding-left: 50px; -webkit-appearance: none; appearance: none; }
 .buscador-fila > .boton { border-radius: 16px; min-height: 52px; padding-inline: 34px; }
 .segmentos { display: flex; gap: 4px; padding: 4px; background: var(--arena); border-radius: 16px; }
@@ -109,7 +115,7 @@ textarea { resize: vertical; }
 .catalogo-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .conteo { font-size: .84rem; font-weight: 600; color: var(--cafe-suave); }
 .limpiar { background: none; border: 0; min-height: 44px; font: 700 .84rem "Montserrat", system-ui, sans-serif; color: var(--naranja-texto); text-decoration: underline; cursor: pointer; }
-.catalogo-controles select { width: auto; min-height: 44px; padding: 8px 44px 8px 18px; border-radius: 999px; background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2341260d' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 18px center / 12px; -webkit-appearance: none; appearance: none; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.catalogo-controles select { width: auto; min-height: 44px; padding-block: 8px; padding-left: 18px; border-radius: 999px; background-color: var(--blanco); font-size: .86rem; font-weight: 600; }
 .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: clamp(16px, 2.4vw, 28px); }
 .tarjeta { display: flex; flex-direction: column; height: 100%; padding: 10px; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; transition: transform .25s, box-shadow .25s; }
 .tarjeta:hover { transform: translateY(-6px); box-shadow: var(--sombra); }

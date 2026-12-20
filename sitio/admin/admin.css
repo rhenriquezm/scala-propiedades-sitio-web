@@ -200,7 +200,7 @@ a.boton { text-decoration: none; }
 .panel-admin .boton-contorno { border: 1px solid var(--linea); background: var(--blanco); box-shadow: 0 1px 2px rgba(43, 23, 5, .06); }
 .panel-admin .boton-contorno:hover { border-color: var(--naranja); }
 .panel-admin .boton:disabled { opacity: .55; cursor: default; transform: none; }
-.panel-admin input, .panel-admin select, .panel-admin textarea { border: 1px solid rgba(65, 38, 13, .16); border-radius: 10px; background: var(--blanco); transition: border-color .15s, box-shadow .15s; }
+.panel-admin input, .panel-admin select, .panel-admin textarea { border: 1px solid rgba(65, 38, 13, .16); border-radius: 10px; background-color: var(--blanco); transition: border-color .15s, box-shadow .15s; }
 .panel-admin input:focus, .panel-admin select:focus, .panel-admin textarea:focus, .acceso input:focus { border-color: var(--naranja); box-shadow: 0 0 0 4px rgba(255, 117, 31, .16); outline: 0; }
 .panel-admin input[readonly] { background: #f7f4f0; }
 
@@ -408,7 +408,7 @@ td { padding: 14px 12px; }
 .marca-rol.admin { background: var(--noche); color: #ffd9bf; }
 .lateral a[hidden] { display: none; }
 .aviso-dialogo select { width: 100%; margin-top: 6px; }
-.aviso-dialogo select:disabled { background: #f7f4f0; opacity: .8; }
+.aviso-dialogo select:disabled { background-color: #f7f4f0; opacity: .8; }
 
 /* Interruptor de estado de la cuenta */
 .interruptor { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--cafe); font: 700 .82rem "Montserrat", system-ui, sans-serif; cursor: pointer; }
@@ -444,3 +444,6 @@ td { padding: 14px 12px; }
 .aviso-flotante button:hover { background: #f4ede4; color: var(--cafe); }
 @media (max-width: 480px) { .avisos { justify-content: stretch; } .aviso-flotante { max-width: none; width: 100%; } }
 .interruptor:disabled:not([title]) .pista { opacity: 1; }
+
+.panel-admin select { padding-right: 40px; background-position: right 13px center; }
+.panel-admin select:disabled { background-color: #f7f4f0; }
