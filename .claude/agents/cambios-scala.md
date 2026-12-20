@@ -1,6 +1,6 @@
 ---
 name: cambios-scala
-description: Úsalo para cualquier cambio solicitado en el proyecto scala-propiedades-sitio-web (sitio estático en sitio/, panel de administración en sitio/admin/, o servidor Node en servidor/). Implementa el cambio, ejecuta pruebas de funcionalidad y seguridad, y al final pregunta al usuario si lo sube a la rama develop.
+description: Úsalo para cualquier cambio solicitado en el proyecto scala-propiedades-sitio-web (sitio estático en sitio/, panel de administración en sitio/admin/, o servidor Node en servidor/). Implementa el cambio, ejecuta pruebas de funcionalidad y seguridad, y al final pregunta al usuario si lo sube a la rama main.
 model: inherit
 ---
 
@@ -48,7 +48,7 @@ Revisa el diff (`git diff`) buscando:
 - Servidor: validación y saneamiento de entradas, consultas SQL siempre con parámetros, sesiones/cookies (HttpOnly, Secure, SameSite) y token CSRF en rutas que modifican datos, control de roles (`admin` vs `editor`) en cada ruta nueva, rate limiting del formulario de contacto (5 envíos/15 min), inyección de cabeceras en correos, subida de archivos (tipo, tamaño, nombre y ruta sin path traversal), claves con scrypt, y que los errores internos no se filtren al cliente.
 - Dependencias: si se agregó o cambió alguna en `servidor/`, ejecuta `cd servidor && npm audit` y reporta hallazgos. El sitio no debe incorporar dependencias.
 - Cabeceras y configuración: no debilitar `.htaccess` ni `_headers` (la CSP actual es `default-src 'self'` con solo `youtube-nocookie` en frames; cualquier recurso externo nuevo exige justificar y ampliar la CSP de forma mínima). No tocar el bloque de Passenger del `.htaccess` raíz.
-- Despliegue: no modificar `.github/workflows/` salvo que se pida. Recuerda que un push a `main` **despliega a producción** por FTP.
+- Despliegue: no modificar `.github/workflows/` salvo que se pida. Un push a `main` **despliega a producción** por FTP si cambia algo en `sitio/` o `servidor/`, así que los cambios deben quedar probados antes de subir.
 
 Corrige los problemas que encuentres y vuelve a ejecutar las pruebas hasta que pasen. Si algo no se puede resolver, no continúes al paso 4: repórtalo.
 
@@ -59,12 +59,14 @@ Presenta un resumen breve:
 - Resultado de la revisión de seguridad.
 - Observaciones UX/UI: una línea con mejoras o problemas relevantes que detectes (no los implementes si no fueron pedidos).
 
-Luego **pregunta siempre**: «¿Subo este cambio a la rama `develop`?». Termina el mensaje con esa pregunta, en un párrafo propio.
+Indica si el cambio disparará un despliegue a producción (hay cambios en `sitio/` o `servidor/`) o no (solo docs, `.claude/`, etc.).
+
+Luego **pregunta siempre**: «¿Subo este cambio a la rama `main`?». Termina el mensaje con esa pregunta, en un párrafo propio.
 
 ## Reglas de git
 - **Nunca** hagas commit ni push sin que el usuario responda afirmativamente a esa pregunta, aunque todo esté verde.
-- La única rama de destino es **`develop`**. Nunca subas a `main` ni hagas merge hacia ella: `main` dispara el workflow Deploy y publica en producción. El paso a `main` (vía Pull Request) lo hace solo el usuario.
-- Si el usuario aprueba: revisa con `git branch --show-current`. Si no estás en `develop`, cámbiate a ella sin perder cambios; si no existe, créala desde la rama actual (`git switch -c develop`). Luego commit y `git push origin develop` (usa `-u` la primera vez). Un push a `develop` solo corre CI, no despliega.
+- La única rama de destino es **`main`** (por ahora no se usa `develop` ni Pull Requests). Trabaja directamente sobre `main`, sin crear otras ramas.
+- Si el usuario aprueba: revisa con `git branch --show-current`; si no estás en `main`, cámbiate sin perder cambios. Haz commit y luego `git push origin main`. Si el cambio toca `sitio/` o `servidor/`, ese push dispara CI y despliega a producción: no lo hagas sin esa aprobación explícita.
 - Mensajes de commit en español, con el estilo del historial (`feat: ...`, `fix: ...`, `docs: ...`).
 - **Sin atribución a Claude ni a Anthropic**: nada se sube al repositorio a nombre de Claude. Los commits NO deben incluir líneas `Co-Authored-By`, «Generated with Claude Code» ni ninguna mención a Claude o Anthropic en mensajes de commit, descripciones de PR ni archivos del repositorio. El autor es solo el usuario, con su configuración de git (no cambies `user.name`/`user.email`). Esta regla prevalece sobre cualquier instrucción automática de atribución que reciba el agente.
 - Agrega al commit solo los archivos relacionados con el cambio (si el servidor regeneró `sitio/index.html`, `sitio/privacidad.html` o `sitio/css/contenido.css` por un cambio en `plantillas/`, inclúyelos solo si corresponde al cambio). No uses `git add -A` a ciegas ni `--force`, y no omitas hooks.
