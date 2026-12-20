@@ -298,8 +298,24 @@
     cargar();
   }
 
+  function esqueletos() {
+    var items = [];
+    for (var i = 0; i < 3; i++) {
+      items.push(el("li", { "aria-hidden": "true" }, [el("div", { class: "tarjeta esqueleto" }, [
+        el("div", { class: "visual" }),
+        el("div", { class: "tarjeta-cuerpo" }, [
+          el("span", { class: "linea corta" }), el("span", { class: "linea" }), el("span", { class: "linea media" })
+        ])
+      ])]));
+    }
+    grilla.replaceChildren.apply(grilla, items);
+  }
+
   function cargar() {
     var estado = $("#cargando");
+    estado.hidden = false;
+    estado.textContent = "Cargando propiedades…";
+    esqueletos();
     fetch("/api/publico/propiedades", { headers: { Accept: "application/json" } })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -323,47 +339,74 @@
         else window.addEventListener("load", volver);
       })
       .catch(function () {
-        estado.textContent = "No pudimos cargar las propiedades. Recarga la página o escríbenos por WhatsApp.";
+        grilla.replaceChildren();
+        var reintentar = el("button", { type: "button", class: "boton boton-contorno reintentar", text: "Reintentar" });
+        reintentar.addEventListener("click", cargar);
+        estado.textContent = "No pudimos cargar las propiedades. Reintenta o escríbenos por WhatsApp. ";
+        estado.appendChild(el("br"));
+        estado.appendChild(reintentar);
       });
   }
 
   var contacto = $("#contact-form");
   if (contacto) {
+    var aviso = contacto.querySelector("#estado");
+    function decir(texto, tipo) {
+      aviso.textContent = texto;
+      if (texto && tipo) aviso.setAttribute("data-tipo", tipo);
+      else aviso.removeAttribute("data-tipo");
+    }
+    // El marcador de error se quita en cuanto la persona corrige el campo.
+    contacto.addEventListener("input", function (e) {
+      if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid");
+    });
+    function invalido(campos) {
+      campos.forEach(function (c) { c.setAttribute("aria-invalid", "true"); });
+      campos[0].focus();
+    }
     contacto.addEventListener("submit", function (e) {
       e.preventDefault();
       var c = contacto.elements;
-      var aviso = contacto.querySelector("#estado");
+      Array.prototype.forEach.call(c, function (n) { n.removeAttribute("aria-invalid"); });
       var datos = {
         nombre: c.nombre.value.trim(), correo: c.correo.value.trim(), telefono: c.telefono.value.trim(),
         mensaje: c.mensaje.value.trim(), sitio_web: c.sitio_web.value
       };
+      var vacios = [c.nombre, c.mensaje].filter(function (n) { return !n.value.trim(); });
+      if (vacios.length) {
+        decir("Completa tu nombre y tu mensaje para continuar.", "error");
+        invalido(vacios);
+        return;
+      }
       if (!e.submitter || e.submitter.value !== "correo") {
         var texto = "Hola, soy " + datos.nombre + ".\n" + datos.mensaje +
           (datos.telefono ? "\nMi teléfono: " + datos.telefono : "") + (datos.correo ? "\nMi correo: " + datos.correo : "");
         window.open(enlaceWhatsApp(texto), "_blank", "noopener,noreferrer");
-        aviso.textContent = "Abrimos WhatsApp con el mensaje listo. Recuerda presionar «Enviar».";
+        decir("Abrimos WhatsApp con el mensaje listo. Recuerda presionar «Enviar».", "exito");
         return;
       }
       if (!datos.correo && !datos.telefono) {
-        aviso.textContent = "Déjanos un correo o un teléfono para responderte.";
-        c.correo.focus();
+        decir("Déjanos un correo o un teléfono para responderte.", "error");
+        invalido([c.correo, c.telefono]);
         return;
       }
       var boton = e.submitter;
+      var textoBoton = boton.textContent;
       boton.disabled = true;
-      aviso.textContent = "Enviando…";
+      boton.textContent = "Enviando…";
+      decir("Enviando…");
       fetch("/api/publico/contacto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (respuesta) {
             if (!r.ok) throw new Error(respuesta.error);
             contacto.reset();
-            aviso.textContent = "¡Gracias! Recibimos tu mensaje y te responderemos pronto.";
+            decir("¡Gracias! Recibimos tu mensaje y te responderemos pronto.", "exito");
           });
         })
         .catch(function (error) {
-          aviso.textContent = error.message || "No pudimos enviar tu mensaje. Escríbenos por WhatsApp.";
+          decir(error.message || "No pudimos enviar tu mensaje. Escríbenos por WhatsApp.", "error");
         })
-        .then(function () { boton.disabled = false; });
+        .then(function () { boton.disabled = false; boton.textContent = textoBoton; });
     });
   }
 
@@ -371,13 +414,48 @@
 
   var menu = $("#menu-boton");
   var nav = $("#menu");
+  var cabecera = $(".cabecera");
   if (menu) {
+    var textoMenu = menu.querySelector(".menu-texto");
     var alternar = function (abierto) {
       menu.setAttribute("aria-expanded", String(abierto));
       nav.classList.toggle("abierto", abierto);
+      if (textoMenu) textoMenu.textContent = abierto ? "Cerrar" : "Menú";
     };
-    menu.addEventListener("click", function () { alternar(menu.getAttribute("aria-expanded") !== "true"); });
+    var estaAbierto = function () { return menu.getAttribute("aria-expanded") === "true"; };
+    menu.addEventListener("click", function () { alternar(!estaAbierto()); });
     nav.addEventListener("click", function (e) { if (e.target.closest("a")) alternar(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") alternar(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && estaAbierto()) { alternar(false); menu.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (estaAbierto() && !e.target.closest("#menu, #menu-boton")) alternar(false);
+    });
+  }
+
+  // Cabecera con sombra al hacer scroll.
+  if (cabecera) {
+    var sombra = function () { cabecera.classList.toggle("elevada", window.scrollY > 8); };
+    window.addEventListener("scroll", sombra, { passive: true });
+    sombra();
+  }
+
+  // Enlace del menú de la sección que se está viendo.
+  if (nav && "IntersectionObserver" in window) {
+    var enlaces = {};
+    Array.prototype.forEach.call(nav.querySelectorAll('a[href^="#"]'), function (a) {
+      var id = a.getAttribute("href").slice(1);
+      if (id && document.getElementById(id)) enlaces[id] = a;
+    });
+    var visibles = {};
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) { visibles[en.target.id] = en.isIntersecting; });
+      var activa = Object.keys(enlaces).filter(function (id) { return visibles[id]; })[0];
+      Object.keys(enlaces).forEach(function (id) {
+        if (id === activa) enlaces[id].setAttribute("aria-current", "location");
+        else enlaces[id].removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    Object.keys(enlaces).forEach(function (id) { observador.observe(document.getElementById(id)); });
   }
 })();

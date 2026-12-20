@@ -30,7 +30,7 @@
         <img src="assets/img/logo-escalera.png" alt="" width="213" height="240">
         <span><strong>SCALA</strong><small>PROPIEDADES</small></span>
       </a>
-      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icono" aria-hidden="true"></span><span class="menu-texto">Menú</span></button>
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
         <li><a href="#propiedades">Propiedades</a></li>
@@ -182,16 +182,16 @@
         </div>
         <form class="formulario" id="contact-form" action="#contacto">
           <label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
-          <label>Correo<input name="correo" type="email" autocomplete="email" maxlength="120"></label>
+          <label>Correo <small class="opcional">(opcional)</small><input name="correo" type="email" autocomplete="email" inputmode="email" maxlength="120"></label>
           <label class="oculto" aria-hidden="true">No completar<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
-          <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" maxlength="20"></label>
+          <label>Teléfono <small class="opcional">(opcional)</small><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
           <label>Mensaje<textarea name="mensaje" rows="4" required maxlength="800" placeholder="¿Qué propiedad te interesa?"></textarea></label>
           <div class="acciones">
             <button class="boton boton-primario" type="submit" value="whatsapp">Enviar por WhatsApp</button>
             <button class="boton boton-contorno" type="submit" value="correo">Enviar por correo</button>
           </div>
-          <p class="nota">Déjanos un correo o un teléfono. Usamos tus datos solo para responderte. Revisa nuestra <a href="privacidad.html">política de privacidad</a>.</p>
-          <p class="nota" id="estado" role="status"></p>
+          <p class="nota">Para el envío por correo déjanos un correo o un teléfono. Usamos tus datos solo para responderte. Revisa nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+          <p class="nota" id="estado" role="status" aria-live="polite"></p>
           <noscript><p class="nota">Sin JavaScript, escríbenos a contacto@scalapropiedades.cl.</p></noscript>
         </form>
       </div>
