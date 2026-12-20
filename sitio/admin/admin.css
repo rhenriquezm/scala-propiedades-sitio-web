@@ -486,3 +486,47 @@ td { padding: 14px 12px; }
 .ingreso small { font-size: .76rem; color: var(--cafe-suave); font-variant-numeric: tabular-nums; }
 .sin-ingreso { color: var(--cafe-suave); }
 .listado th[scope="col"] { white-space: nowrap; }
+
+/* ---------- Tabla de usuarios: columnas fijas, nombre en una línea y ingreso compacto ---------- */
+.tabla-usuarios { table-layout: fixed; }
+.tabla-usuarios th, .tabla-usuarios td { padding-inline: 10px; }
+.tabla-usuarios th:nth-child(1) { width: 21%; }
+.tabla-usuarios th:nth-child(2) { width: 20%; }
+.tabla-usuarios th:nth-child(3) { width: 13%; }
+.tabla-usuarios th:nth-child(4) { width: 12%; }
+.tabla-usuarios th:nth-child(5) { width: 15%; }
+.tabla-usuarios th:nth-child(6) { width: 11%; }
+.tabla-usuarios th:nth-child(7) { width: 112px; }
+.tabla-usuarios td { overflow: hidden; }
+.tabla-usuarios tbody tr:last-child td { border-bottom: 0; }
+.nombre-cuenta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nombre-cuenta strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; line-height: 1.3; }
+.etiqueta-tu { flex: none; padding: 1px 8px; border-radius: 999px; background: #ffe3cf; color: var(--naranja-texto); font-size: .72rem; font-weight: 700; line-height: 1.5; }
+.datos-cuenta { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; line-height: 1.4; color: var(--cafe-suave); }
+.celda-correo span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabla-usuarios td[data-titulo="Teléfono"] { white-space: nowrap; }
+.tabla-usuarios .interruptor { gap: 8px; }
+.tabla-usuarios .interruptor-texto { min-width: 5.6rem; font-size: .8rem; }
+.tabla-usuarios .botones-fila { gap: 2px; }
+.tabla-usuarios .ingreso { gap: 1px; }
+.tabla-usuarios .ingreso strong { font-size: .82rem; }
+.tabla-usuarios .ingreso small { font-size: .74rem; }
+
+/* Tarjetas para esta tabla hasta 1360 px (7 columnas no caben con el menú lateral) */
+@media (max-width: 1360px) {
+  .tabla-usuarios { table-layout: auto; }
+  .tabla-usuarios thead { display: none; }
+  .tabla-usuarios, .tabla-usuarios tbody, .tabla-usuarios tr, .tabla-usuarios td { display: block; }
+  .tabla-usuarios tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .tabla-usuarios tr, .tabla-usuarios tr:last-child { border: 1px solid var(--linea); border-radius: 14px; padding: 10px; }
+  .tabla-usuarios td, .tabla-usuarios tr:last-child td { border: 0; padding: 4px 6px; }
+  .tabla-usuarios td[data-titulo] { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tabla-usuarios td[data-titulo]::before { content: attr(data-titulo); flex: none; color: var(--cafe-suave); font-weight: 600; }
+  .tabla-usuarios td { min-width: 0; }
+  .tabla-usuarios .celda-correo span { flex: 1; min-width: 0; text-align: right; }
+  .tabla-usuarios .ingreso { text-align: right; }
+  .tabla-usuarios .botones-fila { justify-content: flex-end; }
+  .tabla-usuarios .celda-nombre { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--linea); }
+}
+@media (pointer: coarse) { .tabla-usuarios .icono { width: 44px; height: 44px; } }
+@media (hover: none) { .tabla-usuarios tbody tr:hover { background: none; } }

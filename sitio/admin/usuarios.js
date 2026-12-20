@@ -85,11 +85,13 @@
     $("#filas").replaceChildren.apply($("#filas"), cuentas.map(function (u) {
       var propia = u.usuario === yo;
       return el("tr", {}, [
-        el("td", {}, [el("div", { class: "propiedad" }, [el("span", {}, [
-          el("strong", { text: nombreDe(u) + (propia ? " (tú)" : "") }),
-          el("small", { text: "@" + u.usuario + (u.cargo ? " · " + u.cargo : "") })
-        ])])]),
-        el("td", { "data-titulo": "Correo" }, [el("span", { class: u.correo ? "" : "falta", text: u.correo || "Completar" })]),
+        el("td", { class: "celda-nombre" }, [
+          el("div", { class: "nombre-cuenta" }, [
+            el("strong", { text: nombreDe(u), title: nombreDe(u) })
+          ].concat(propia ? [el("span", { class: "etiqueta-tu", text: "tú" })] : [])),
+          el("small", { class: "datos-cuenta", title: "@" + u.usuario + (u.cargo ? " · " + u.cargo : ""), text: "@" + u.usuario + (u.cargo ? " · " + u.cargo : "") })
+        ]),
+        el("td", { "data-titulo": "Correo", class: "celda-correo" }, [el("span", { class: u.correo ? "" : "falta", title: u.correo || "", text: u.correo || "Completar" })]),
         el("td", { "data-titulo": "Rol" }, [el("span", { class: "marca-rol " + u.rol, text: u.rol === "admin" ? "Administrador" : "Editor" })]),
         el("td", { "data-titulo": "Teléfono", text: u.telefono || "—" }),
         el("td", { "data-titulo": "Estado" }, [interruptor(u, propia)]),
