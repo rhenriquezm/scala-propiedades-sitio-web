@@ -30,14 +30,23 @@
     <header class="barra">
       <div>
         <h1>Contenido del sitio</h1>
-        <p id="estado" role="status">Cargando…</p>
+        <p class="subtitulo">Edita los textos e imágenes de la página. Nada se ve en el sitio hasta que presiones «Publicar cambios».</p>
       </div>
       <div class="barra-acciones">
         <a class="boton boton-contorno solo-movil" href="index.html">Propiedades</a>
         <a class="boton boton-contorno" href="../index.html" target="_blank" rel="noopener">Ver sitio</a>
-        <button type="submit" form="form-contenido" class="boton boton-primario" id="publicar" disabled>Publicar cambios</button>
       </div>
     </header>
+
+    <div class="barra-publicar">
+      <p id="estado" role="status">Cargando…</p>
+      <div class="barra-acciones">
+        <button type="button" class="boton boton-contorno" id="previa" disabled>Vista previa</button>
+        <button type="submit" form="form-contenido" class="boton boton-primario" id="publicar" disabled>Publicar cambios</button>
+      </div>
+    </div>
+
+    <nav class="indice" id="indice" aria-label="Secciones del contenido"></nav>
 
     <form id="form-contenido" class="contenido" novalidate></form>
   </main>

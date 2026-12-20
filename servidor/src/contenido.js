@@ -200,6 +200,13 @@ export function crearContenido({ sitio }, almacen, registrar) {
     // El sitio tal como quedará, aunque esté en mantenimiento.
     vistaPrevia: async () => (await paginas(await actual(), { previa: true }))['index.html'],
 
+    // Página y hoja de estilos con cambios sin publicar: no se guarda nada ni se toca el sitio.
+    async borrador(entrada) {
+      const nuevo = validar(entrada);
+      const salida = await paginas(nuevo, { previa: true });
+      return { html: salida['index.html'].replace('href="css/contenido.css"', 'href="/vista-previa.css"'), css: salida['css/contenido.css'] };
+    },
+
     // Al arrancar se regeneran las páginas, por si al subir archivos se reemplazaron.
     async iniciar() {
       try {

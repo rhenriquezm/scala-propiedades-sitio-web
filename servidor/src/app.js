@@ -51,6 +51,7 @@ export async function crearApp(config, registrar = console.log) {
   const cuentas = crearCuentas(config, almacen, registrar);
   const catalogo = crearCatalogo(config, almacen);
   const contenido = crearContenido(config, almacen, registrar);
+  const borradores = new Map(); // usuario → vista previa sin publicar (en memoria, 10 minutos)
   const limitador = crearLimitador();
   const correo = crearCorreo(config);
   registrar(`Almacenamiento: ${almacen.nombre}`);
@@ -232,6 +233,12 @@ export async function crearApp(config, registrar = console.log) {
         registrar(`${new Date().toISOString()} contenido guardado usuario=${sesion.usuario}`);
         return json(res, 200, resultado);
       }
+      case 'POST /api/contenido/vista-previa': {
+        const ahora = Date.now();
+        for (const [usuario, b] of borradores) if (b.hasta < ahora) borradores.delete(usuario);
+        borradores.set(sesion.usuario, { ...(await contenido.borrador((await cuerpoJson(req, 128 * 1024)).contenido)), hasta: ahora + 10 * 60_000 });
+        return json(res, 200, { ok: true });
+      }
       case 'POST /api/contenido/imagenes':
         return json(res, 201, { ruta: await contenido.subirImagen(await cuerpo(req, 'image/jpeg', 6 * 1024 * 1024)) });
       case 'POST /api/fotos':
@@ -253,11 +260,16 @@ export async function crearApp(config, registrar = console.log) {
     if (ruta.startsWith('/api/')) return api(req, res, ruta);
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     // No es un archivo: en cPanel, Apache la deja pasar hasta aquí y se puede exigir sesión.
-    if (ruta === '/vista-previa') {
-      if (!(await sesiones.buscar(idSesion(req)))) return res.writeHead(302, { Location: '/admin/login.html', 'Cache-Control': 'no-store' }).end();
-      const html = await contenido.vistaPrevia();
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(html);
+    if (ruta === '/vista-previa' || ruta === '/vista-previa.css') {
+      const actual = await sesiones.buscar(idSesion(req));
+      if (!actual) return res.writeHead(302, { Location: '/admin/login.html', 'Cache-Control': 'no-store' }).end();
+      const borrador = borradores.get(actual.usuario);
+      const css = ruta.endsWith('.css');
+      // Con ?borrador se muestran los cambios sin publicar que el panel acaba de enviar.
+      const conBorrador = borrador && (css || new URL(req.url, 'http://local').searchParams.has('borrador'));
+      const cuerpoPagina = css ? (conBorrador ? borrador.css : '') : conBorrador ? borrador.html : await contenido.vistaPrevia();
+      res.writeHead(200, { 'Content-Type': css ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(cuerpoPagina);
     }
     if (/^\/admin$/i.test(ruta)) return res.writeHead(302, { Location: '/admin/' }).end();
 

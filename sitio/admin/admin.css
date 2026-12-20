@@ -447,3 +447,32 @@ td { padding: 14px 12px; }
 
 .panel-admin select { padding-right: 40px; background-position: right 13px center; }
 .panel-admin select:disabled { background-color: #f7f4f0; }
+
+/* ---------- Editor de contenido: barra fija, índice y avisos por campo ---------- */
+.barra .subtitulo { max-width: 52ch; }
+.barra-publicar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 calc(-1 * clamp(16px, 3.4vw, 44px)) 18px; padding: 10px clamp(16px, 3.4vw, 44px); background: rgba(251, 247, 242, .95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linea, var(--borde)); }
+.barra-publicar #estado { margin: 0; font-size: .86rem; font-weight: 600; color: var(--cafe-suave); }
+.barra-publicar #estado.pendiente { color: var(--naranja-texto); font-weight: 700; }
+.indice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+.indice a, .indice button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--borde); border-radius: 999px; background: var(--blanco); color: var(--cafe); font: 600 .78rem "Montserrat", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.indice a:hover, .indice button:hover { border-color: var(--naranja); color: var(--naranja-texto); }
+.indice a.con-error { border-color: #a32200; color: #a32200; }
+.indice .todo { margin-left: auto; display: flex; gap: 8px; }
+.indice .todo button { border-style: dashed; background: transparent; }
+.contenido .grupo { margin: 18px 0 0; font: 700 .72rem "Montserrat", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cafe-suave); }
+.contenido .grupo:first-child { margin-top: 0; }
+.contenido details { scroll-margin-top: 90px; }
+.contenido details.con-error { border-color: #a32200; }
+.contenido details.con-error summary::before { content: "Revisar"; order: 1; margin-left: auto; margin-right: 14px; padding: 2px 10px; border-radius: 999px; background: #fbe6e0; color: #a32200; font-size: .7rem; font-weight: 700; }
+.contenido .etiqueta-campo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.contenido .conteo-campo { font-weight: 600; font-size: .72rem; color: var(--cafe-suave); font-variant-numeric: tabular-nums; }
+.contenido .conteo-campo.casi { color: var(--naranja-texto); font-weight: 700; }
+.contenido .ayuda { display: block; margin-top: 4px; font-weight: 500; font-size: .74rem; color: var(--cafe-suave); }
+.contenido .error { display: block; margin-top: 6px; font-size: .78rem; font-weight: 700; color: #a32200; }
+.contenido .error[hidden] { display: none; }
+.contenido [aria-invalid="true"] { border-color: #a32200 !important; box-shadow: 0 0 0 3px rgba(163, 34, 0, .12); }
+@media (max-width: 760px) {
+  .barra-publicar .barra-acciones { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .indice .todo { margin-left: 0; width: 100%; }
+}
+.contenido details.con-error summary::after { order: 2; }

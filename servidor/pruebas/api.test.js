@@ -225,6 +225,23 @@ describe('contenido del sitio', () => {
     assert.equal((await guardar({ contenido: malo, version: (await leer()).version })).status, 400);
   });
 
+  test('la vista previa muestra los cambios sin publicarlos y exige sesión', async () => {
+    const { contenido, version } = await leer();
+    contenido.portada.titulo = 'Título solo en borrador';
+    const previa = (ruta) => pedir(ruta, { headers: { Accept: 'text/html' }, redirect: 'manual' });
+    assert.equal((await pedir('/api/contenido/vista-previa', { method: 'POST', body: { contenido } })).status, 200);
+    const html = await (await previa('/vista-previa?borrador')).text();
+    assert.ok(html.includes('Título solo en borrador') && html.includes('href="/vista-previa.css"'));
+    assert.ok(!(await home()).includes('Título solo en borrador'));
+    assert.ok(!(await (await previa('/vista-previa')).text()).includes('Título solo en borrador'));
+    const malo = structuredClone(contenido);
+    malo.portada.titulo = '';
+    assert.equal((await pedir('/api/contenido/vista-previa', { method: 'POST', body: { contenido: malo } })).status, 400);
+    assert.equal((await leer()).version, version);
+    const sinSesion = await fetch(base + '/vista-previa?borrador', { redirect: 'manual' });
+    assert.equal(sinSesion.status, 302);
+  });
+
   test('cambia la imagen de portada y rechaza datos no válidos', async () => {
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
     const subida = await pedir('/api/contenido/imagenes', { method: 'POST', body: jpg, headers: { 'Content-Type': 'image/jpeg' } });
