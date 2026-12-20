@@ -100,6 +100,15 @@
           <button type="button" class="enlace" id="agregar-dato">＋ Agregar dato</button>
         </fieldset>
         <fieldset>
+          <legend>Descripción</legend>
+          <label for="descripcion">
+            <span class="etiqueta-campo"><span>Texto de la ficha <small>(opcional)</small></span><span class="conteo-campo" id="descripcion-conteo" aria-hidden="true">0 / 1500</span></span>
+            <textarea id="descripcion" name="descripcion" rows="7" maxlength="1500" aria-describedby="descripcion-ayuda descripcion-error" placeholder="Ej: Casa en un sector tranquilo, cerca de colegios y comercio…"></textarea>
+          </label>
+          <p class="ayuda" id="descripcion-ayuda">Cuenta lo que no muestran los datos: entorno, estado, orientación o accesos. Separa los párrafos con una línea en blanco. Se muestra en la ficha y ayuda a aparecer en Google.</p>
+          <p class="error-campo" id="descripcion-error" role="alert" hidden></p>
+        </fieldset>
+        <fieldset>
           <legend>Fotos y video</legend>
           <label class="soltar" id="soltar">
             <input type="file" id="archivos" accept="image/jpeg,image/png,image/webp" multiple class="oculto">

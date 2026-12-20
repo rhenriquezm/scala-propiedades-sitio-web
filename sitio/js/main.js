@@ -206,6 +206,9 @@
       .then(function (r) {
         datos = r.propiedades;
         estado.hidden = true;
+        var estatico = $("#catalogo-estatico"); // el listado para buscadores ya no hace falta
+        if (estatico) estatico.remove();
+        prellenarConsulta();
         // Contadores por tipo.
         Array.prototype.forEach.call(document.querySelectorAll("[data-total]"), function (n) {
           var tipo = n.getAttribute("data-total");
@@ -233,13 +236,30 @@
   }
 
   var contacto = $("#contact-form");
-  if (contacto) {
-    var aviso = contacto.querySelector("#estado");
-    function decir(texto, tipo) {
-      aviso.textContent = texto;
-      if (texto && tipo) aviso.setAttribute("data-tipo", tipo);
-      else aviso.removeAttribute("data-tipo");
+  var aviso = contacto && contacto.querySelector("#estado");
+  function decir(texto, tipo) {
+    aviso.textContent = texto;
+    if (texto && tipo) aviso.setAttribute("data-tipo", tipo);
+    else aviso.removeAttribute("data-tipo");
+  }
+
+  // Desde la ficha de una propiedad (/?propiedad=<id>#contacto): deja escrito el mensaje si el campo está vacío.
+  function prellenarConsulta() {
+    var id = /[?&]propiedad=([a-z0-9-]{1,60})(?:&|$)/.exec(location.search);
+    if (!contacto || !id || !datos) return;
+    var propiedad = datos.filter(function (p) { return p.id === id[1]; })[0];
+    if (!propiedad) return;
+    var campo = contacto.elements.mensaje;
+    if (!campo.value.trim()) {
+      var texto = 'Hola, me interesa la propiedad "' + propiedad.titulo + '" (' + location.origin + "/propiedades/" + propiedad.id + "/). ¿Me pueden dar más información?";
+      campo.value = texto.slice(0, Number(campo.getAttribute("maxlength")) || 800);
+      decir("Dejamos escrito un mensaje sobre esta propiedad. Puedes cambiarlo antes de enviarlo.");
     }
+    // Quita el parámetro para que al recargar o compartir la dirección no se vuelva a rellenar.
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  if (contacto) {
     // El marcador de error se quita en cuanto la persona corrige el campo.
     contacto.addEventListener("input", function (e) {
       if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid");

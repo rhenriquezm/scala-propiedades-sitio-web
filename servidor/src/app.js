@@ -50,13 +50,14 @@ export async function crearApp(config, registrar = console.log) {
     : crearAlmacenArchivos(config);
   const { sesiones } = almacen;
   const cuentas = crearCuentas(config, almacen, registrar);
-  // Una página por propiedad y el mapa del sitio: se rehacen al arrancar y cada vez que cambia el catálogo o el contenido.
+  // Una página por propiedad, el listado del inicio y el mapa del sitio: se rehacen al arrancar y cada vez que cambia el catálogo o el contenido.
   let colaPaginas = Promise.resolve();
   const regenerar = () => {
     const tarea = colaPaginas.then(async () => {
       try {
         const [{ propiedades }, { contenido: textos }] = await Promise.all([catalogo.leer(), contenido.leer()]);
         await publicarPropiedades(config.sitio, await paginasPropiedades(propiedades, textos, config.sitio));
+        await contenido.republicar(); // el inicio lista el catálogo
       } catch (e) {
         registrar(`${new Date().toISOString()} no se pudieron generar las páginas de propiedades: ${e.message}`);
       }

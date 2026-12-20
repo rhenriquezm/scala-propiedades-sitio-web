@@ -54,7 +54,14 @@ tr:last-child td { border-bottom: 0; }
 .cajon legend { float: left; width: 100%; font-weight: 700; margin-bottom: 14px; }
 .cajon legend + * { clear: both; }
 .cajon label { display: block; font-size: .76rem; font-weight: 700; color: var(--cafe-suave); }
-.cajon label input, .cajon label select { margin-top: 6px; }
+.cajon label input, .cajon label select, .cajon label textarea { margin-top: 6px; }
+.cajon textarea { width: 100%; min-height: 140px; resize: vertical; padding: 10px 12px; font: inherit; font-size: .9rem; line-height: 1.5; border-radius: 12px; }
+.cajon .etiqueta-campo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cajon .conteo-campo { font-weight: 600; font-size: .75rem; color: var(--cafe-suave); font-variant-numeric: tabular-nums; }
+.cajon .conteo-campo.casi { color: var(--naranja-texto); font-weight: 700; }
+.cajon .ayuda { margin-top: 6px; font-size: .78rem; line-height: 1.45; color: var(--cafe-suave); }
+.cajon .error-campo { margin-top: 6px; font-size: .78rem; font-weight: 700; color: #a32200; }
+.cajon [aria-invalid="true"] { border-color: #a32200 !important; box-shadow: 0 0 0 3px rgba(163, 34, 0, .12); }
 .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .campos.tres { grid-template-columns: 1fr 1fr 1fr; }
 .campos .ancho { grid-column: 1 / -1; }

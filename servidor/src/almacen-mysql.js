@@ -22,7 +22,7 @@ const TABLAS = [
     precio BIGINT NOT NULL, superficie VARCHAR(20) NOT NULL,
     uf INT NULL, dormitorios TINYINT NULL, banos TINYINT NULL,
     video VARCHAR(11) NOT NULL, portada VARCHAR(255) NULL, incrusta TINYINT(1) NULL,
-    fotos TEXT NOT NULL, datos TEXT NOT NULL
+    fotos TEXT NOT NULL, datos TEXT NOT NULL, descripcion TEXT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS usuarios (
     usuario VARCHAR(32) NOT NULL PRIMARY KEY, sal VARBINARY(16) NOT NULL, hash VARBINARY(64) NOT NULL
@@ -46,11 +46,11 @@ const TABLAS = [
 ];
 
 const COLUMNAS = ['id', 'orden', 'operacion', 'tipo', 'titulo', 'ubicacion', 'direccion', 'precio', 'superficie',
-  'uf', 'dormitorios', 'banos', 'video', 'portada', 'incrusta', 'fotos', 'datos'];
+  'uf', 'dormitorios', 'banos', 'video', 'portada', 'incrusta', 'fotos', 'datos', 'descripcion'];
 
 const aFila = (p, orden) => [p.id, orden, p.operacion, p.tipo, p.titulo, p.ubicacion, p.direccion, p.precio, p.superficie,
   p.uf ?? null, p.dormitorios ?? null, p.banos ?? null, p.video, p.portada ?? null, p.incrusta === false ? 0 : null,
-  JSON.stringify(p.fotos), JSON.stringify(p.datos)];
+  JSON.stringify(p.fotos), JSON.stringify(p.datos), p.descripcion ?? null];
 
 // El orden de los campos debe ser el mismo que produce la validación.
 function aPropiedad(f) {
@@ -64,6 +64,7 @@ function aPropiedad(f) {
   if (f.portada !== null) p.portada = f.portada;
   if (f.incrusta === 0) p.incrusta = false;
   p.datos = JSON.parse(f.datos);
+  if (f.descripcion) p.descripcion = f.descripcion;
   return p;
 }
 
@@ -105,6 +106,12 @@ export function crearAlmacenMysql(config, registrar) {
     await conexion.execute("INSERT IGNORE INTO estado (clave, valor) VALUES ('catalogo', 'nuevo')");
     const [[fila]] = await conexion.execute("SELECT valor FROM estado WHERE clave = 'catalogo' FOR UPDATE");
     return fila.valor;
+  }
+
+  // La tabla puede venir de una versión sin descripción.
+  async function prepararCatalogo() {
+    const [columnas] = await pool.query('SHOW COLUMNS FROM propiedades');
+    if (!columnas.some((c) => c.Field === 'descripcion')) await pool.query('ALTER TABLE propiedades ADD COLUMN descripcion TEXT NULL');
   }
 
   async function prepararPerfil() {
@@ -162,6 +169,7 @@ export function crearAlmacenMysql(config, registrar) {
     async iniciar(importar) {
       for (const tabla of TABLAS) await pool.query(tabla);
       await prepararPerfil();
+      await prepararCatalogo();
       await transaccion(async (c) => {
         if ((await bloquear(c)) !== 'nuevo') return; // ya se importó antes
         const inicial = await importar();

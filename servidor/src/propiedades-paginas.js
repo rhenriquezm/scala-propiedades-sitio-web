@@ -124,7 +124,7 @@ function jsonld(p, v, url, imagenes) {
   const grafo = [
     {
       '@type': 'RealEstateListing', '@id': `${url}#anuncio`, url, name: p.titulo, inLanguage: 'es-CL', image: imagenes,
-      description: descripcion(p),
+      description: p.descripcion ? aplanar(p.descripcion) : descripcion(p),
       isPartOf: { '@id': `${SITIO}#sitio` },
       about: lugar,
       offers: {
@@ -140,6 +140,14 @@ function jsonld(p, v, url, imagenes) {
     },
   ];
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replace(/</g, '\\u003c');
+}
+
+const aplanar = (t) => t.replace(/\s+/g, ' ').trim();
+const parrafos = (t) => t.split(/\n\s*\n/).map((x) => ({ texto: x.trim() })).filter((x) => x.texto);
+
+// Para meta description y og:description: la descripción de la propiedad (~155 caracteres) o, sin ella, un resumen de sus datos.
+function descripcionCorta(p) {
+  return p.descripcion ? recortar(aplanar(p.descripcion), 155) : descripcion(p);
 }
 
 function descripcion(p) {
@@ -162,7 +170,7 @@ async function pagina(p, todas, v, sitio, plantilla) {
   ].filter(Boolean);
   const detalle = [{ etiqueta: 'Tipo', valor: TIPOS[p.tipo] }, { etiqueta: 'Sector', valor: p.ubicacion }, p.direccion && { etiqueta: 'Dirección', valor: p.direccion },
     ...p.datos.map(([etiqueta, valor]) => ({ etiqueta, valor }))].filter(Boolean);
-  const desc = descripcion(p);
+  const desc = descripcionCorta(p);
   const datos = {
     ...v,
     jsonld: jsonld(p, v, url, galeriaImagenes.map((f) => absoluta(f))),
@@ -170,10 +178,11 @@ async function pagina(p, todas, v, sitio, plantilla) {
       ...p,
       url, titulo: p.titulo, tipoNombre: TIPOS[p.tipo], operacionTexto: operacionTexto(p), precioTexto: pesos.format(p.precio), ufTexto: ufTexto(p),
       seoTitulo: `${p.titulo} · ${p.operacion === 'arriendo' ? 'Arriendo' : 'Venta'} en ${p.ubicacion} | Scala Propiedades`,
-      descripcion: desc, claves, detalle, icono: icono('ubicacion'),
+      descripcion: desc, sobre: p.descripcion ? [{ parrafos: parrafos(p.descripcion) }] : [], claves, detalle, icono: icono('ubicacion'),
       imagenOg: absoluta(principal),
       anchoOg: medidas ? [{ valor: medidas.ancho }] : [], altoOg: medidas ? [{ valor: medidas.alto }] : [],
       lugar: p.direccion ? `${p.direccion}, ${p.ubicacion}` : p.ubicacion,
+      consulta: `/?propiedad=${p.id}#contacto`,
       whatsapp: `https://wa.me/${v.general.whatsapp}?text=${encodeURIComponent(mensaje)}`,
       galeria: galeria(p), relacionadas: relacionadas(p, todas),
     },

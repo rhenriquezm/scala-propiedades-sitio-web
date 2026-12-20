@@ -32,6 +32,7 @@ h1 { font-size: clamp(2.1rem, 1rem + 4.6vw, 4.4rem); }
 h2 { font-size: clamp(1.7rem, 1.1rem + 2.4vw, 2.9rem); }
 h3 { font-size: 1.15rem; letter-spacing: -.015em; line-height: 1.3; }
 :focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; }
+.catalogo-estatico { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* para buscadores: sin JavaScript se muestra (sin-js.css) */
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .contenedor { width: min(1220px, 100% - clamp(28px, 6vw, 80px)); margin-inline: auto; }
@@ -151,7 +152,13 @@ select::-ms-expand { display: none; }
 .migas li + li::before { content: "/"; margin-inline: 8px; color: var(--cafe-suave); }
 .migas a, .volver { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--cafe-suave); text-decoration: none; }
 .migas a:hover, .volver:hover { color: var(--naranja-texto); text-decoration: underline; }
-.migas [aria-current] { color: var(--cafe); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(42ch, 60vw); }
+.migas [aria-current] { color: var(--cafe); padding-block: 6px; line-height: 1.35; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  /* El título de la propiedad va completo en su propia línea, en vez de cortarse con puntos suspensivos. */
+  .migas li:last-child { flex: 1 0 100%; }
+  .migas li:last-child::before { content: none; }
+  .migas [aria-current] { font-weight: 700; }
+}
 .volver { color: var(--naranja-texto); font-weight: 700; }
 
 .ficha-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); }
@@ -172,7 +179,11 @@ select::-ms-expand { display: none; }
 .ficha-resumen .acciones { margin-top: 24px; }
 .ficha-resumen .acciones .boton { flex: 1 1 100%; }
 .ficha-resumen .nota:empty { display: none; }
-.ficha-detalle h2 { font-size: 1.35rem; margin-bottom: 16px; }
+.ficha-detalle h2, .ficha-descripcion h2 { font-size: 1.35rem; margin-bottom: 16px; }
+.ficha-descripcion { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: clamp(20px, 3vw, 32px); min-width: 0; }
+.ficha-descripcion p { max-width: 68ch; overflow-wrap: anywhere; line-height: 1.7; }
+.ficha-texto { display: grid; gap: clamp(20px, 3vw, 32px); min-width: 0; }
+.ficha-descripcion p + p { margin-top: 1em; }
 .detalle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
 .detalle div { background: var(--crema); border: 1px solid var(--borde); border-radius: 14px; padding: 10px 14px; min-width: 0; }
 .detalle dt { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cafe-suave); }
@@ -226,7 +237,7 @@ img[data-ampliar] { cursor: zoom-in; }
 @media (min-width: 960px) {
   .ficha-rejilla { grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); grid-template-areas: "galeria resumen" "detalle resumen"; align-items: start; }
   .ficha-galeria { grid-area: galeria; }
-  .ficha-detalle { grid-area: detalle; }
+  .ficha-texto { grid-area: detalle; }
   .ficha-resumen { grid-area: resumen; position: sticky; top: 92px; }
   .barra-contacto { display: none; }
   .pagina-ficha .pie { padding-bottom: 26px; }

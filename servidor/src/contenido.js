@@ -134,7 +134,12 @@ const parrafos = (t) => t.split(/\n\s*\n/).map((x) => ({ texto: x.trim() }));
 const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 // Agrega a los datos lo que las plantillas necesitan calculado.
-export function vista(c) {
+const TIPOS = { departamento: 'Departamento', casa: 'Casa', terreno: 'Terreno', parcela: 'Parcela' };
+const MAX_ITEMLIST = 50;
+const pesos = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+
+// propiedades: el catálogo publicado, para el listado con enlaces reales y el ItemList del inicio.
+export function vista(c, propiedades = []) {
   const g = c.general;
   const direccion = `${g.calle}, ${g.ciudad}, ${g.region}`;
   const sitio = SITIO;
@@ -148,6 +153,10 @@ export function vista(c) {
         address: { '@type': 'PostalAddress', streetAddress: g.calle, addressLocality: g.ciudad, addressRegion: g.region, addressCountry: 'CL' },
       },
       { '@type': 'WebSite', '@id': `${sitio}#sitio`, url: sitio, name: 'Scala Propiedades', inLanguage: 'es-CL', publisher: { '@id': `${sitio}#empresa` } },
+      ...(propiedades.length ? [{
+        '@type': 'ItemList', '@id': `${sitio}#catalogo`, name: c.catalogo.titulo, numberOfItems: propiedades.length,
+        itemListElement: propiedades.slice(0, MAX_ITEMLIST).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${sitio}propiedades/${p.id}/`, name: p.titulo })),
+      }] : []),
     ],
   };
   return {
@@ -155,6 +164,11 @@ export function vista(c) {
     direccion,
     mapa: encodeURIComponent(`${g.calle.replace(/N[º°]\s*/g, '')}, ${g.ciudad}, Chile`),
     jsonld: JSON.stringify(jsonld).replace(/</g, '\\u003c'),
+    // Listado con enlaces reales a cada ficha: lo leen los buscadores y quien no tiene JavaScript.
+    catalogoLista: propiedades.map((p) => ({
+      id: p.id, titulo: p.titulo, tipo: TIPOS[p.tipo], ubicacion: p.ubicacion, precio: pesos.format(p.precio),
+      operacion: p.operacion === 'arriendo' ? 'En arriendo' : 'En venta',
+    })),
     parrafos: parrafos(c.nosotros.texto),
     privacidad: { ...c.privacidad, lista: c.privacidad.lista.map((x) => ({ ...x, parrafos: parrafos(x.texto) })) },
     telefonos: g.telefonos.map((t, i) => ({ antes: i ? '<br>' : '', texto: t.numero, enlace: enlace(t.numero) })),
@@ -168,9 +182,9 @@ export function vista(c) {
   };
 }
 
-export async function paginas(contenido, { previa = false } = {}) {
+export async function paginas(contenido, { previa = false, propiedades = [] } = {}) {
   const oculto = contenido.mantenimiento.activo && !previa;
-  const v = vista(contenido);
+  const v = vista(contenido, propiedades);
   const salida = {};
   for (const nombre of ['index.html', 'privacidad.html']) {
     salida[nombre] = rellenar(await fs.readFile(path.join(plantillas, oculto ? 'mantenimiento.html' : nombre), 'utf8'), [v, v]);
@@ -193,8 +207,11 @@ export function crearContenido({ sitio }, almacen, registrar, alCambiar) {
   };
   const actual = async () => completar(await almacen.contenido.leer());
 
+  // El inicio lista el catálogo vigente, así que se lee en cada generación.
+  const publicas = () => almacen.leer();
+
   async function publicar(contenido) {
-    for (const [nombre, html] of Object.entries(await paginas(contenido))) {
+    for (const [nombre, html] of Object.entries(await paginas(contenido, { propiedades: await publicas() }))) {
       const destino = path.join(sitio, nombre);
       if ((await leerSiExiste(destino)) !== html) await escribir(destino, html);
     }
@@ -209,12 +226,15 @@ export function crearContenido({ sitio }, almacen, registrar, alCambiar) {
     leer,
 
     // El sitio tal como quedará, aunque esté en mantenimiento.
-    vistaPrevia: async () => (await paginas(await actual(), { previa: true }))['index.html'],
+    vistaPrevia: async () => (await paginas(await actual(), { previa: true, propiedades: await publicas() }))['index.html'],
+
+    // Vuelve a generar las páginas del contenido guardado (el catálogo cambió).
+    republicar: async () => publicar(await actual()),
 
     // Página y hoja de estilos con cambios sin publicar: no se guarda nada ni se toca el sitio.
     async borrador(entrada) {
       const nuevo = validar(entrada);
-      const salida = await paginas(nuevo, { previa: true });
+      const salida = await paginas(nuevo, { previa: true, propiedades: await publicas() });
       return { html: salida['index.html'].replace('href="css/contenido.css"', 'href="/vista-previa.css"'), css: salida['css/contenido.css'] };
     },
 

@@ -350,6 +350,94 @@ describe('páginas de propiedades', () => {
   });
 });
 
+describe('descripción y listado del catálogo', () => {
+  const pagina = async (id) => (await fetch(`${base}/propiedades/${id}/`)).text();
+  const guardarCatalogo = async (cambiar) => {
+    const { version, propiedades } = await catalogo();
+    return pedir('/api/propiedades', { method: 'PUT', body: { version, propiedades: cambiar(propiedades) } });
+  };
+  const base1 = { operacion: 'venta', tipo: 'casa', ubicacion: 'Curicó', precio: 90000000 };
+
+  test('la descripción es opcional, se limpia y se limita a 1500 caracteres', async () => {
+    const { propiedades } = await catalogo();
+    assert.ok(propiedades.every((p) => p.descripcion === undefined), 'las existentes siguen sin descripción');
+    const larga = 'a'.repeat(1501);
+    assert.equal((await guardarCatalogo((l) => [{ ...base1, id: 'desc-larga', titulo: 'Larga', descripcion: larga }, ...l])).status, 400);
+    assert.equal((await guardarCatalogo((l) => [{ ...base1, id: 'desc-tipo', titulo: 'Tipo', descripcion: 5 }, ...l])).status, 400);
+    const texto = '  Primer párrafo.\r\n\r\n\r\n\r\nSegundo\u0000 párrafo.  ';
+    const r = await guardarCatalogo((l) => [{ ...base1, id: 'desc-ok', titulo: 'Con descripción', descripcion: texto, extra: 'x' }, { ...base1, id: 'desc-vacia', titulo: 'Vacía', descripcion: '   ' }, ...l]);
+    assert.equal(r.status, 200);
+    const guardadas = (await catalogo()).propiedades;
+    assert.equal(guardadas.find((p) => p.id === 'desc-ok').descripcion, 'Primer párrafo.\n\nSegundo párrafo.');
+    assert.ok(!('descripcion' in guardadas.find((p) => p.id === 'desc-vacia')));
+    assert.ok(!('extra' in guardadas.find((p) => p.id === 'desc-ok')));
+    assert.equal((await guardarCatalogo((l) => l.map((p) => (p.id === 'desc-ok' ? { ...p, descripcion: 'a'.repeat(1500) } : p)))).status, 200);
+  });
+
+  test('la ficha muestra la descripción escapada, por párrafos, y la usa en meta, Open Graph y JSON-LD', async () => {
+    const descripcion = `Casa <b>luminosa</b> {{{general.correo}}} con jardín. ${'Muy cómoda y silenciosa. '.repeat(12)}\n\nSegundo párrafo <script>alert(1)</script>.`;
+    assert.equal((await guardarCatalogo((l) => l.map((p) => (p.id === 'desc-ok' ? { ...p, descripcion } : p)))).status, 200);
+    const html = await pagina('desc-ok');
+    assert.ok(html.includes('<h2 id="descripcion-titulo">Descripción</h2>'));
+    assert.equal((html.match(/<section class="ficha-descripcion"[\s\S]*?<\/section>/)[0].match(/<p>/g) || []).length, 2);
+    assert.ok(!html.includes('<b>luminosa') && !html.includes('<script>alert') && html.includes('Casa &lt;b&gt;luminosa&lt;/b&gt;'));
+    const meta = /<meta name="description" content="([^"]*)">/.exec(html)[1];
+    assert.ok(meta.startsWith('Casa &lt;b&gt;luminosa') && meta.length < 400 && meta.endsWith('…'));
+    assert.equal(/<meta property="og:description" content="([^"]*)">/.exec(html)[1], meta);
+    assert.equal(/<meta name="twitter:description" content="([^"]*)">/.exec(html)[1], meta);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    const anuncio = ld['@graph'].find((x) => x['@type'] === 'RealEstateListing');
+    assert.ok(anuncio.description.includes('Segundo párrafo') && anuncio.description.includes('Casa <b>luminosa</b>'));
+    // Sin descripción se mantiene el resumen de siempre y no hay sección.
+    const sin = await pagina('desc-vacia');
+    assert.ok(!sin.includes('ficha-descripcion') && /<meta name="description" content="Casa en venta en Curicó\./.test(sin));
+  });
+
+  test('el botón del formulario lleva al inicio con la propiedad indicada', async () => {
+    assert.ok((await pagina('desc-ok')).includes('href="/?propiedad=desc-ok#contacto">Escribir por el formulario'));
+  });
+
+  test('el inicio lista las propiedades con enlaces reales y un ItemList, y se regenera al cambiar el catálogo', async () => {
+    const inicio = await (await pedir('/')).text();
+    const { propiedades } = await catalogo();
+    const lista = /<ul class="catalogo-estatico"[\s\S]*?<\/ul>/.exec(inicio)[0];
+    for (const p of propiedades) assert.ok(lista.includes(`<a href="/propiedades/${p.id}/">`), p.id);
+    assert.ok(lista.includes('<strong>Con descripción</strong>') && lista.includes('En venta · Casa · Curicó') && lista.includes('$90.000.000'));
+    assert.ok(inicio.includes('<link rel="stylesheet" href="css/sin-js.css">'));
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(inicio)[1]);
+    const items = ld['@graph'].find((x) => x['@type'] === 'ItemList');
+    assert.equal(items.numberOfItems, propiedades.length);
+    assert.ok(items.itemListElement.length <= 50);
+    assert.deepEqual(items.itemListElement[0], { '@type': 'ListItem', position: 1, url: `https://www.scalapropiedades.cl/propiedades/${propiedades[0].id}/`, name: propiedades[0].titulo });
+    // Cambia el catálogo: el inicio se actualiza y escapa lo que viene del panel.
+    assert.equal((await guardarCatalogo((l) => [{ ...base1, id: 'lista-xss', titulo: '<i>Nueva</i> & {{x}}' }, ...l.filter((p) => p.id !== 'desc-vacia')])).status, 200);
+    const despues = await (await pedir('/')).text();
+    assert.ok(despues.includes('<a href="/propiedades/lista-xss/"><strong>&lt;i&gt;Nueva&lt;/i&gt; &amp; &#123;&#123;x}}</strong>'));
+    assert.ok(!despues.includes('/propiedades/desc-vacia/'));
+    assert.ok(!despues.includes('<i>Nueva'));
+  });
+
+  test('con más de 50 propiedades el ItemList se limita, y en mantenimiento el inicio no lista nada', async () => {
+    const muchas = Array.from({ length: 55 }, (_, i) => ({ ...base1, id: `masiva-${i}`, titulo: `Masiva ${i}` }));
+    assert.equal((await guardarCatalogo((l) => [...muchas, ...l])).status, 200);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(await (await pedir('/')).text())[1]);
+    const items = ld['@graph'].find((x) => x['@type'] === 'ItemList');
+    assert.equal(items.itemListElement.length, 50);
+    assert.ok(items.numberOfItems > 50);
+    const { contenido, version } = await (await pedir('/api/contenido')).json();
+    contenido.mantenimiento.activo = true;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version } })).status, 200);
+    const oculto = await (await fetch(`${base}/`)).text();
+    assert.ok(oculto.includes('class="mantenimiento"') && !oculto.includes('/propiedades/masiva-0/'));
+    const { version: v2 } = await (await pedir('/api/contenido')).json();
+    contenido.mantenimiento.activo = false;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version: v2 } })).status, 200);
+    assert.ok((await (await fetch(`${base}/`)).text()).includes('/propiedades/masiva-0/'));
+    // Se deja el catálogo como estaba.
+    assert.equal((await guardarCatalogo((l) => l.filter((p) => !/^(masiva-|desc-|lista-)/.test(p.id)))).status, 200);
+  });
+});
+
 describe('modo mantenimiento', () => {
   const leer = async () => (await pedir('/api/contenido')).json();
   const poner = async (activo) => {

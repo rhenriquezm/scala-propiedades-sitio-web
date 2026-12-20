@@ -180,10 +180,26 @@
     }));
   }
 
+  var DESCRIPCION_MAX = 1500;
+  function contarDescripcion() {
+    var n = form.elements.descripcion.value.length;
+    var c = $("#descripcion-conteo");
+    c.textContent = n + " / " + DESCRIPCION_MAX;
+    c.className = "conteo-campo" + (n >= DESCRIPCION_MAX * 0.9 ? " casi" : "");
+  }
+  // Marca el campo con el motivo debajo; sin motivo, lo deja limpio.
+  function errorDescripcion(mensaje) {
+    $("#descripcion-error").textContent = mensaje;
+    $("#descripcion-error").hidden = !mensaje;
+    if (mensaje) form.elements.descripcion.setAttribute("aria-invalid", "true");
+    else form.elements.descripcion.removeAttribute("aria-invalid");
+  }
+
   function abrir(p, copia) {
     editando = p && !copia ? p.id : null;
     form.reset();
     $("#error").textContent = "";
+    errorDescripcion("");
     $("#datos").replaceChildren();
     fotos = p && !copia ? (p.fotos || []).slice() : [];
     if (p) {
@@ -196,7 +212,9 @@
         form.elements.nopermite.checked = p.incrusta === false;
       }
       (p.datos || []).forEach(function (d) { filaDato(d[0], d[1]); });
+      form.elements.descripcion.value = p.descripcion || "";
     }
+    contarDescripcion();
     $("#editor-titulo").textContent = editando ? "Editar propiedad" : "Nueva propiedad";
     pintarFotos();
     $("#editor").showModal();
@@ -256,16 +274,22 @@
     var uf = c.uf.value.replace(/[.\s]/g, "");
     var video = codigoVideo(c.video.value);
     var original = lista.filter(function (p) { return p.id === editando; })[0];
+    var descripcion = c.descripcion.value.replace(/\r\n?/g, "\n").trim();
     var error = subiendo ? "Espera a que terminen de subir las fotos."
       : !c.titulo.value.trim() ? "Escribe un título."
       : !c.ubicacion.value.trim() ? "Indica el sector o comuna."
       : !(Number.isInteger(precio) && precio > 0) ? "El precio debe ser un número, sin decimales."
       : uf && !/^\d+$/.test(uf) ? "El valor en UF debe ser un número."
+      : descripcion.length > DESCRIPCION_MAX ? "La descripción tiene " + descripcion.length + " caracteres: el máximo es " + DESCRIPCION_MAX + "."
       : video === null ? "El enlace de YouTube no es válido."
       : video && !fotos.length && !(original && original.video === video && original.portada) ? "Agrega al menos una foto para usarla como portada del video."
       : "";
     $("#error").textContent = error;
-    if (error) return;
+    errorDescripcion(descripcion.length > DESCRIPCION_MAX ? error : "");
+    if (error) {
+      if (descripcion.length > DESCRIPCION_MAX) c.descripcion.focus();
+      return;
+    }
 
     var p = Object.assign({}, original);
     p.id = editando || crearId(c.titulo.value);
@@ -280,6 +304,8 @@
     p.datos = Array.prototype.map.call($("#datos").children, function (f) {
       return [f.children[0].value.trim(), f.children[1].value.trim()];
     }).filter(function (d) { return d[0] && d[1]; });
+
+    if (descripcion) p.descripcion = descripcion; else delete p.descripcion;
 
     p.fotos = fotos.slice();
 
@@ -310,6 +336,10 @@
   todos("#nueva", "click", function () { abrir(); });
   ["#buscar", "#f-operacion", "#f-tipo"].forEach(function (s) { $(s).addEventListener("input", pintar); });
   form.addEventListener("submit", guardar);
+  form.elements.descripcion.addEventListener("input", function () {
+    contarDescripcion();
+    if (form.elements.descripcion.getAttribute("aria-invalid")) errorDescripcion("");
+  });
   $("#agregar-dato").addEventListener("click", function () { filaDato(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-cerrar]"), function (b) {
     b.addEventListener("click", function () { $("#editor").close(); });

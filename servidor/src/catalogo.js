@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { escribir, leerSiExiste } from './archivos.js';
 import { ErrorDatos, version } from './comun.js';
 
+export const DESCRIPCION_MAX = 1500;
 const OPERACIONES = ['venta', 'arriendo'];
 const TIPOS = ['departamento', 'casa', 'terreno', 'parcela'];
 const IMAGEN = /^assets\/img\/(?:videos|propiedades)\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/;
@@ -17,6 +18,14 @@ function texto(valor, maximo, nombre, obligatorio = false) {
   exigir(typeof t === 'string' && t.length <= maximo, `${nombre}: texto de máximo ${maximo} caracteres.`);
   exigir(!obligatorio || t.trim(), `${nombre}: es obligatorio.`);
   return t.trim();
+}
+
+// Texto libre de varias líneas: saltos normalizados, sin caracteres de control y con a lo más una línea en blanco seguida.
+function parrafos(valor, maximo, nombre) {
+  exigir(valor === undefined || typeof valor === 'string', `${nombre}: texto no válido.`);
+  const t = (valor ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  exigir(t.length <= maximo, `${nombre}: texto de máximo ${maximo} caracteres.`);
+  return t;
 }
 
 function entero(valor, minimo, maximo, nombre) {
@@ -59,6 +68,9 @@ function limpiar(p) {
     exigir(Array.isArray(d) && d.length === 2, 'Dato adicional no válido.');
     return [texto(d[0], 40, 'Nombre del dato', true), texto(d[1], 60, 'Valor del dato', true)];
   });
+  // Opcional: las propiedades sin descripción no llevan el campo.
+  const descripcion = parrafos(p.descripcion, DESCRIPCION_MAX, 'Descripción');
+  if (descripcion) r.descripcion = descripcion;
   return r;
 }
 

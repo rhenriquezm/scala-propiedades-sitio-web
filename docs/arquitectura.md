@@ -63,6 +63,12 @@ El catálogo de propiedades funciona igual (`PUT /api/propiedades` con versión)
 `propiedades` y deja una copia previa en `respaldos`. Cada guardado del catálogo (o del contenido) regenera `propiedades/<id>/index.html` (una página indexable por propiedad,
 con SEO, JSON-LD y propiedades similares), borra las de propiedades eliminadas y reescribe `sitemap.xml`
 (`servidor/src/propiedades-paginas.js`, plantilla `plantillas/propiedad.html`). También ocurre al arrancar.
+Cada propiedad puede llevar una `descripcion` opcional (texto libre, párrafos separados por una línea en blanco, máx. 1500 caracteres; columna `descripcion` en MySQL, que se agrega sola a tablas existentes). Se muestra en la ficha y,
+recortada a ~155 caracteres, es la meta description y og:description de la página (el JSON-LD lleva el texto completo); sin ella se usa un resumen de los datos.
+El `index.html` también se regenera al cambiar el catálogo: incluye en `#propiedades` un listado con enlaces reales a cada ficha
+(`ul.catalogo-estatico`, oculto visualmente y retirado por `main.js` al pintar el catálogo; `css/sin-js.css`, cargado solo en `<noscript>`, lo muestra sin JavaScript)
+y un `ItemList` (máx. 50) en el JSON-LD. El botón «Escribir por el formulario» de la ficha enlaza a `/?propiedad=<id>#contacto`: `main.js` busca el id en el catálogo y,
+si el campo Mensaje está vacío, deja escrito un saludo con el título y la URL (nada del texto viaja en la URL).
 Las fotos se suben a `POST /api/fotos` y quedan como
 archivos en `assets/img/propiedades/`; la base solo guarda la ruta.
 

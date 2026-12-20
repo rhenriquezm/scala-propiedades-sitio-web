@@ -1,0 +1,8 @@
+/* Solo se carga sin JavaScript (<noscript>): muestra el listado de propiedades en HTML y oculta lo que necesita JS. */
+.buscador, #cargando, #grilla, #paginador, .catalogo-controles { display: none; }
+.catalogo-estatico { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.catalogo-estatico a { display: grid; gap: 6px; height: 100%; padding: 18px 20px; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; }
+.catalogo-estatico a:hover, .catalogo-estatico a:focus-visible { border-color: var(--naranja); }
+.catalogo-estatico span { font-size: .85rem; color: var(--cafe-suave); }
+.catalogo-estatico b { font-size: 1.2rem; }
+.nota-sin-js { margin-top: 20px; text-align: center; }

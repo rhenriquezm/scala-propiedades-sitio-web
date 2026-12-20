@@ -78,19 +78,26 @@
 {{/p.claves}}          </ul>
           <div class="acciones">
             <a class="boton boton-primario" href="{{p.whatsapp}}" target="_blank" rel="noopener noreferrer">{{catalogo.fichaBoton}}</a>
-            <a class="boton boton-contorno" href="/#contacto">Escribir por el formulario</a>
+            <a class="boton boton-contorno" href="{{p.consulta}}">Escribir por el formulario</a>
             <button class="boton boton-contorno compartir" type="button" hidden>Compartir</button>
           </div>
           <p class="nota" id="compartir-estado" role="status" aria-live="polite"></p>
           <p class="nota">{{catalogo.fichaNota}}</p>
         </section>
 
-        <section class="ficha-detalle" aria-labelledby="detalle-titulo">
+        <div class="ficha-texto">
+{{#p.sobre}}        <section class="ficha-descripcion" aria-labelledby="descripcion-titulo">
+          <h2 id="descripcion-titulo">Descripción</h2>
+{{#parrafos}}          <p>{{texto}}</p>
+{{/parrafos}}        </section>
+
+{{/p.sobre}}        <section class="ficha-detalle" aria-labelledby="detalle-titulo">
           <h2 id="detalle-titulo">Características</h2>
           <dl class="detalle">
 {{#p.detalle}}            <div><dt>{{etiqueta}}</dt><dd>{{valor}}</dd></div>
 {{/p.detalle}}          </dl>
         </section>
+        </div>
       </article>
 
 {{{p.relacionadas}}}

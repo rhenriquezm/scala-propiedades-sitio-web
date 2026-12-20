@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
+  <noscript><link rel="stylesheet" href="css/sin-js.css"></noscript>
   <link rel="stylesheet" href="css/contenido.css">
 </head>
 <body class="sin-js" data-whatsapp="{{general.whatsapp}}">
@@ -100,7 +101,10 @@
           <a class="boton boton-primario" href="#contacto">Contactar a un asesor</a>
         </div>
       </div>
-      <noscript><p>Activa JavaScript para ver el catálogo, o escríbenos a <a href="mailto:{{general.correo}}">{{general.correo}}</a>.</p></noscript>
+      <ul class="catalogo-estatico" id="catalogo-estatico" aria-label="Propiedades publicadas">
+{{#catalogoLista}}        <li><a href="/propiedades/{{id}}/"><strong>{{titulo}}</strong><span>{{operacion}} · {{tipo}} · {{ubicacion}}</span><b>{{precio}}</b></a></li>
+{{/catalogoLista}}      </ul>
+      <noscript><p class="nota-sin-js">Para buscar y filtrar activa JavaScript, o escríbenos a <a href="mailto:{{general.correo}}">{{general.correo}}</a>.</p></noscript>
     </section>
 
     <section class="seccion fondo-blanco" id="nosotros">
