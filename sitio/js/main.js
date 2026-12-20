@@ -25,7 +25,8 @@
   function enlaceWhatsApp(texto) { return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto); }
 
   function imagen(src, alt, clase) {
-    return el("img", { src: src, alt: alt, class: clase || "", loading: "lazy", decoding: "async" });
+    // Rutas desde la raíz: el mismo código sirve en / y en /propiedades/.
+    return el("img", { src: src.charAt(0) === "/" ? src : "/" + src, alt: alt, class: clase || "", loading: "lazy", decoding: "async" });
   }
 
   // Con video: portada del video. Sin video: fotos propias o imagen referencial.
@@ -53,11 +54,21 @@
   }
 
   var datos = null; // llega desde la API
-  var POR_PAGINA = 6;
+  var vieneConsulta = /[?&]propiedad=[a-z0-9-]{1,60}(?:&|$)/.test(location.search); // desde el botón «Escribir por el formulario» de una ficha
+  var interactuo = false; // si ya se movió por la página, no se le devuelve al ancla
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (nombre) {
+    window.addEventListener(nombre, function () { interactuo = true; }, { passive: true, once: true });
+  });
   var pagina = 1;
   var grilla = $("#grilla");
   var conteo = $("#conteo");
   var form = $("#filtros");
+  // El inicio muestra unas pocas propiedades y un botón hacia /propiedades/; esa página las muestra todas, con paginación y filtros en la dirección.
+  var seccion = $("#propiedades");
+  var COMPLETO = !!seccion && seccion.getAttribute("data-catalogo") === "completo";
+  var POR_PAGINA = COMPLETO ? 12 : 6;
+  var verTodas = $("#ver-todas");
+  var sector = form && form.elements.sector;
 
   // Enlaces antiguos (#propiedad/<id>): ahora cada propiedad tiene su propia página.
   var antiguo = /^#propiedad\/([a-z0-9-]+)$/.exec(location.hash);
@@ -65,28 +76,67 @@
 
   // Filtros y página del catálogo, para recuperarlos al volver desde una propiedad.
   var CLAVE = "scala-catalogo";
+  var VIGENCIA = 30 * 60 * 1000;
   function guardarEstado(id) {
     try {
       sessionStorage.setItem(CLAVE, JSON.stringify({
         q: form.elements.q.value, operacion: form.elements.operacion.value, tipo: form.elements.tipo.value,
-        orden: form.elements.orden.value, pagina: pagina, id: id || ""
+        orden: form.elements.orden.value, sector: sector ? sector.value : "", pagina: pagina, id: id || "",
+        ruta: location.pathname, t: Date.now()
       }));
     } catch (e) { /* sin almacenamiento: no se recuerda nada */ }
   }
-  // Solo vale una vez, y solo si se salió del catálogo a una propiedad.
-  function recuperarEstado() {
+  // Si «Atrás» devuelve la página desde la memoria del navegador, ya está como se dejó: no queda nada por recuperar.
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { try { sessionStorage.removeItem(CLAVE); } catch (x) { /* nada */ } }
+  });
+  function marcar(nombre, valor) {
+    Array.prototype.forEach.call(form.elements[nombre], function (r) { r.checked = r.value === valor; });
+  }
+  function aplicarFiltros(e) {
+    form.elements.q.value = String(e.q || "").slice(0, 60);
+    if (["", "venta", "arriendo"].indexOf(e.operacion) !== -1) marcar("operacion", e.operacion || "");
+    if (["", "departamento", "casa", "terreno", "parcela"].indexOf(e.tipo) !== -1) marcar("tipo", e.tipo || "");
+    if (["", "asc", "desc"].indexOf(e.orden) !== -1) form.elements.orden.value = e.orden || "";
+    if (sector && e.sector) sector.value = String(e.sector); // si ya no existe ese sector, queda en «Todos»
+    pagina = Math.max(1, parseInt(e.pagina, 10) || 1);
+  }
+  // Filtros activos como parámetros de dirección (los usa /propiedades/ y el botón «Ver todas» del inicio).
+  function parametros() {
+    var f = form.elements, u = new URLSearchParams();
+    if (f.q.value.trim()) u.set("q", f.q.value.trim());
+    if (f.operacion.value) u.set("operacion", f.operacion.value);
+    if (f.tipo.value) u.set("tipo", f.tipo.value);
+    if (sector && sector.value) u.set("sector", sector.value);
+    if (f.orden.value) u.set("orden", f.orden.value);
+    return u;
+  }
+  // En /propiedades/ la dirección guarda la búsqueda: se puede compartir y «Atrás» la recupera.
+  function leerDireccion() {
+    var u = new URLSearchParams(location.search), e = {}, hay = false;
+    ["q", "operacion", "tipo", "sector", "orden", "pagina"].forEach(function (k) { if (u.has(k)) { e[k] = u.get(k); hay = true; } });
+    if (hay) aplicarFiltros(e);
+    return hay;
+  }
+  function escribirDireccion() {
+    if (!COMPLETO || !window.history || !history.replaceState) return;
+    var u = parametros();
+    if (pagina > 1) u.set("pagina", pagina);
+    var texto = u.toString();
+    history.replaceState(null, "", location.pathname + (texto ? "?" + texto : "") + location.hash);
+  }
+  // Solo vale una vez, solo si se salió de esta misma página hacia una propiedad y hace poco.
+  // Devuelve el id de la tarjeta a mostrar; los filtros se restauran salvo que la dirección ya los traiga.
+  function recuperarEstado(conFiltros) {
     var e = null;
     try {
       e = JSON.parse(sessionStorage.getItem(CLAVE) || "null");
       sessionStorage.removeItem(CLAVE);
     } catch (x) { return ""; }
-    if (!e || !e.id) return "";
-    form.elements.q.value = String(e.q || "").slice(0, 60);
-    ["operacion", "tipo"].forEach(function (n) {
-      Array.prototype.forEach.call(form.elements[n], function (r) { r.checked = r.value === e[n]; });
-    });
-    if (["", "asc", "desc"].indexOf(e.orden) !== -1) form.elements.orden.value = e.orden;
-    pagina = Math.max(1, parseInt(e.pagina, 10) || 1);
+    if (!e || !e.id || e.ruta !== location.pathname || Date.now() - (e.t || 0) > VIGENCIA) return "";
+    // Quien llega a propósito a otra parte (el formulario, otra sección) no debe terminar en la última tarjeta vista.
+    if (/[?&]propiedad=/.test(location.search) || (location.hash && location.hash !== "#propiedades")) return "";
+    if (conFiltros) aplicarFiltros(e);
     return String(e.id);
   }
 
@@ -108,6 +158,7 @@
 
   function paginar(paginas) {
     var nav = $("#paginador");
+    if (!nav) return;
     nav.hidden = paginas < 2;
     function boton(texto, destino, etiqueta) {
       var b = el("button", { type: "button", text: texto, "aria-label": etiqueta });
@@ -140,29 +191,45 @@
     var op = form.elements.operacion.value;
     var tipo = form.elements.tipo.value;
     var orden = form.elements.orden.value;
+    var zona = sector ? sector.value : "";
 
     var lista = datos.filter(function (p) {
       var texto = normalizar([p.titulo, p.ubicacion, p.direccion, TIPOS[p.tipo], "Región del Maule"].join(" "));
       return (!q || texto.indexOf(q) !== -1) &&
         (!op || p.operacion === op) &&
-        (!tipo || p.tipo === tipo);
+        (!tipo || p.tipo === tipo) &&
+        (!zona || p.ubicacion === zona);
     });
     if (orden) lista.sort(function (a, b) { return orden === "asc" ? a.precio - b.precio : b.precio - a.precio; });
 
     var paginas = Math.ceil(lista.length / POR_PAGINA);
     pagina = Math.max(1, Math.min(pagina, paginas));
     var inicio = (pagina - 1) * POR_PAGINA;
-    grilla.replaceChildren.apply(grilla, lista.slice(inicio, inicio + POR_PAGINA).map(tarjeta));
-    paginar(paginas);
-    conteo.textContent = lista.length + (lista.length === 1 ? " propiedad" : " propiedades");
+    var visibles = lista.slice(inicio, inicio + POR_PAGINA);
+    grilla.replaceChildren.apply(grilla, visibles.map(tarjeta));
+    paginar(COMPLETO ? paginas : 0);
+    var total = lista.length + (lista.length === 1 ? " propiedad" : " propiedades");
+    conteo.textContent = visibles.length < lista.length
+      ? "Mostrando " + (inicio + 1) + (visibles.length > 1 ? "–" + (inicio + visibles.length) : "") + " de " + total
+      : total;
     $("#vacio").hidden = lista.length > 0;
-    $("#limpiar").hidden = !(q || op || tipo || orden);
+    var filtrado = !!(q || op || tipo || orden || zona);
+    $("#limpiar").hidden = !filtrado;
+    if (verTodas) {
+      // En el inicio: si hay más resultados de los que caben, el botón lleva a ellos con la misma búsqueda.
+      var restantes = !COMPLETO && lista.length > visibles.length;
+      var u = parametros().toString();
+      verTodas.setAttribute("href", "/propiedades/" + (restantes && u ? "?" + u : ""));
+      verTodas.textContent = restantes && filtrado ? "Ver los " + lista.length + " resultados" : "Ver todas las propiedades (" + datos.length + ")";
+    }
+    escribirDireccion();
   }
 
   if (grilla) {
     form.addEventListener("input", reiniciar);
     // El selector de orden está fuera del <form>, así que sus eventos no llegan a él.
     form.elements.orden.addEventListener("change", reiniciar);
+    if (sector) sector.addEventListener("change", reiniciar);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       $("#propiedades").scrollIntoView();
@@ -193,6 +260,17 @@
     grilla.replaceChildren.apply(grilla, items);
   }
 
+  // La lista de sectores sale del catálogo, así que siempre refleja lo publicado.
+  function llenarSectores() {
+    if (!sector) return;
+    var vistos = {};
+    datos.forEach(function (p) { vistos[p.ubicacion] = true; });
+    var opciones = Object.keys(vistos).sort(function (a, b) { return a.localeCompare(b, "es"); })
+      .map(function (n) { return el("option", { value: n, text: n }); });
+    opciones.unshift(el("option", { value: "", text: "Todos los sectores" }));
+    sector.replaceChildren.apply(sector, opciones);
+  }
+
   function cargar() {
     var estado = $("#cargando");
     estado.hidden = false;
@@ -208,22 +286,32 @@
         estado.hidden = true;
         var estatico = $("#catalogo-estatico"); // el listado para buscadores ya no hace falta
         if (estatico) estatico.remove();
-        prellenarConsulta();
+        prellenarConsulta(true);
+        llenarSectores();
         // Contadores por tipo.
         Array.prototype.forEach.call(document.querySelectorAll("[data-total]"), function (n) {
           var tipo = n.getAttribute("data-total");
           n.textContent = datos.filter(function (p) { return !tipo || p.tipo === tipo; }).length;
         });
-        var volver = recuperarEstado();
+        var conUrl = COMPLETO && leerDireccion();
+        var volver = recuperarEstado(!conUrl);
         filtrar();
         var visita = volver && grilla.querySelector('a[data-id="' + volver + '"]');
         if (visita) { visita.scrollIntoView({ block: "center", behavior: "instant" }); visita.focus({ preventScroll: true }); return; }
-        // El catálogo cambia el alto de la página: hay que volver a la sección enlazada.
+        // El catálogo cambia el alto de la página: hay que volver a la sección enlazada,
+        // salvo que la persona ya haya empezado a moverse por su cuenta.
         var destino = /^#[a-z]+$/.test(location.hash) && $(location.hash);
         if (!destino) return;
-        var ir = function () { destino.scrollIntoView({ behavior: "instant" }); };
-        if (document.readyState === "complete") ir();
-        else window.addEventListener("load", ir);
+        var ir = function () {
+          if (interactuo) return;
+          destino.scrollIntoView({ behavior: "instant" });
+          // Con una consulta prellenada, si el formulario no se ve completo (celular: queda bajo los datos de contacto), se muestra él.
+          if (vieneConsulta && destino === $("#contacto") && contacto && contacto.getBoundingClientRect().bottom > window.innerHeight) {
+            contacto.scrollIntoView({ behavior: "instant" });
+          }
+        };
+        ir();
+        if (document.readyState !== "complete") window.addEventListener("load", ir);
       })
       .catch(function () {
         grilla.replaceChildren();
@@ -244,20 +332,29 @@
   }
 
   // Desde la ficha de una propiedad (/?propiedad=<id>#contacto): deja escrito el mensaje si el campo está vacío.
-  function prellenarConsulta() {
+  // El título sale del listado que ya viene en la página, así no hay que esperar a que cargue el catálogo;
+  // si faltara, se usa el catálogo (segunda pasada, con final = true).
+  function prellenarConsulta(final) {
     var id = /[?&]propiedad=([a-z0-9-]{1,60})(?:&|$)/.exec(location.search);
-    if (!contacto || !id || !datos) return;
-    var propiedad = datos.filter(function (p) { return p.id === id[1]; })[0];
-    if (!propiedad) return;
+    if (!contacto || !id) return;
+    var titulo = "";
+    var enlaceLista = $('#catalogo-estatico a[href="/propiedades/' + id[1] + '/"] strong');
+    if (enlaceLista) titulo = enlaceLista.textContent;
+    else if (datos) {
+      var propiedad = datos.filter(function (p) { return p.id === id[1]; })[0];
+      if (propiedad) titulo = propiedad.titulo;
+    }
+    if (!titulo && !final) return;
     var campo = contacto.elements.mensaje;
-    if (!campo.value.trim()) {
-      var texto = 'Hola, me interesa la propiedad "' + propiedad.titulo + '" (' + location.origin + "/propiedades/" + propiedad.id + "/). ¿Me pueden dar más información?";
+    if (titulo && !campo.value.trim()) {
+      var texto = 'Hola, me interesa la propiedad "' + titulo + '" (' + location.origin + "/propiedades/" + id[1] + "/). ¿Me pueden dar más información?";
       campo.value = texto.slice(0, Number(campo.getAttribute("maxlength")) || 800);
       decir("Dejamos escrito un mensaje sobre esta propiedad. Puedes cambiarlo antes de enviarlo.");
     }
     // Quita el parámetro para que al recargar o compartir la dirección no se vuelva a rellenar.
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
   }
+  prellenarConsulta(false);
 
   if (contacto) {
     // El marcador de error se quita en cuanto la persona corrige el campo.

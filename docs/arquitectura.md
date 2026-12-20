@@ -67,8 +67,14 @@ Cada propiedad puede llevar una `descripcion` opcional (texto libre, párrafos s
 recortada a ~155 caracteres, es la meta description y og:description de la página (el JSON-LD lleva el texto completo); sin ella se usa un resumen de los datos.
 El `index.html` también se regenera al cambiar el catálogo: incluye en `#propiedades` un listado con enlaces reales a cada ficha
 (`ul.catalogo-estatico`, oculto visualmente y retirado por `main.js` al pintar el catálogo; `css/sin-js.css`, cargado solo en `<noscript>`, lo muestra sin JavaScript)
-y un `ItemList` (máx. 50) en el JSON-LD. El botón «Escribir por el formulario» de la ficha enlaza a `/?propiedad=<id>#contacto`: `main.js` busca el id en el catálogo y,
-si el campo Mensaje está vacío, deja escrito un saludo con el título y la URL (nada del texto viaja en la URL).
+y un `ItemList` (máx. 50) en el JSON-LD. El inicio muestra solo 6 tarjetas (`#propiedades[data-catalogo="inicio"]`, sin paginador) y un botón «Ver todas las propiedades» (`#ver-todas`)
+que lleva a `/propiedades/`, con los filtros activos en la dirección si hay más resultados de los que caben.
+`/propiedades/` (`propiedades/index.html`, plantilla `plantillas/propiedades.html`) es el catálogo completo (`data-catalogo="completo"`, 12 por página): mismo `main.js` y mismos estilos que el inicio,
+más filtro por sector, y la búsqueda vive en la dirección (`?q=&operacion=&tipo=&sector=&orden=&pagina=`, se puede compartir y «Atrás» la recupera). Trae listado estático con enlaces a cada ficha,
+JSON-LD `CollectionPage` + `ItemList` (máx. 50) + migas, title/description propios y canonical; está en `sitemap.xml`, se regenera con el catálogo y en mantenimiento muestra la página de mantenimiento.
+El botón «Escribir por el formulario» de la ficha enlaza a `/?propiedad=<id>#contacto`: `main.js` toma el título del listado estático del inicio (sin esperar a la API; el catálogo es respaldo) y,
+si el campo Mensaje está vacío, deja escrito un saludo con el título y la URL (nada del texto viaja en la URL); luego muestra el formulario. Esta llegada tiene prioridad sobre la restauración
+de filtros/tarjeta al volver de una ficha (`sessionStorage`, válida 30 min, misma ruta, una sola vez).
 Las fotos se suben a `POST /api/fotos` y quedan como
 archivos en `assets/img/propiedades/`; la base solo guarda la ruta.
 

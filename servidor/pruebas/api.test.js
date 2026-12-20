@@ -417,6 +417,50 @@ describe('descripción y listado del catálogo', () => {
     assert.ok(!despues.includes('<i>Nueva'));
   });
 
+  test('/propiedades/ es el catálogo completo: SEO propio, listado estático, ItemList, migas y mapa del sitio', async () => {
+    const r = await pedir('/propiedades/');
+    assert.equal(r.status, 200);
+    const html = await r.text();
+    const { propiedades } = await catalogo();
+    for (const t of ['rel="canonical" href="https://www.scalapropiedades.cl/propiedades/"', 'data-catalogo="completo"', 'aria-label="Migas de pan"', '<h1>Todas las propiedades</h1>',
+      'name="sector"', 'id="paginador"', 'src="/js/main.js"', 'class="catalogo-estatico"', 'content="index, follow']) assert.ok(html.includes(t), t);
+    assert.ok(!html.includes('http-equiv="refresh"') && !/\{\{[#/]?(cat|general|menu|catalogo)\./.test(html));
+    assert.match(html, /<title>Propiedades en venta y arriendo en Curicó[^<]*<\/title>/);
+    for (const p of propiedades) assert.ok(html.includes(`<a href="/propiedades/${p.id}/">`), p.id);
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1])['@graph'];
+    assert.deepEqual(ld.map((x) => x['@type']), ['CollectionPage', 'ItemList', 'BreadcrumbList']);
+    assert.equal(ld[1].numberOfItems, propiedades.length);
+    assert.ok((await (await pedir('/sitemap.xml')).text()).includes('<loc>https://www.scalapropiedades.cl/propiedades/</loc>'));
+  });
+
+  test('el inicio limita sus tarjetas y enlaza al catálogo completo; la ficha vuelve a /propiedades/', async () => {
+    const inicio = await (await pedir('/')).text();
+    assert.ok(inicio.includes('id="propiedades" data-catalogo="inicio"') && inicio.includes('id="ver-todas" href="/propiedades/">Ver todas las propiedades</a>'));
+    assert.ok(!inicio.includes('id="paginador"'));
+    const ficha = await pagina('depto-altos-de-boldo');
+    assert.ok(ficha.includes('class="volver" href="/propiedades/"') && ficha.includes('<li><a href="/propiedades/">'));
+  });
+
+  test('main.js lee el título del listado estático para prellenar el mensaje (contrato con la plantilla)', async () => {
+    const inicio = await (await pedir('/')).text();
+    assert.ok(/<ul class="catalogo-estatico" id="catalogo-estatico"[\s\S]*<li><a href="\/propiedades\/depto-altos-de-boldo\/"><strong>[^<]+<\/strong>/.test(inicio));
+    assert.ok(inicio.includes('name="mensaje"') && inicio.includes('id="contact-form"'));
+    const js = await (await pedir('/js/main.js')).text();
+    assert.ok(js.includes('#catalogo-estatico a[href="/propiedades/') && js.includes('recuperarEstado'));
+  });
+
+  test('en mantenimiento /propiedades/ no muestra el catálogo', async () => {
+    const { contenido, version } = await (await pedir('/api/contenido')).json();
+    contenido.mantenimiento.activo = true;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version } })).status, 200);
+    const oculto = await (await pedir('/propiedades/')).text();
+    assert.ok(oculto.includes('class="mantenimiento"') && !oculto.includes('/propiedades/depto-altos-de-boldo/'));
+    const { version: v2 } = await (await pedir('/api/contenido')).json();
+    contenido.mantenimiento.activo = false;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version: v2 } })).status, 200);
+    assert.ok((await (await pedir('/propiedades/')).text()).includes('data-catalogo="completo"'));
+  });
+
   test('con más de 50 propiedades el ItemList se limita, y en mantenimiento el inicio no lista nada', async () => {
     const muchas = Array.from({ length: 55 }, (_, i) => ({ ...base1, id: `masiva-${i}`, titulo: `Masiva ${i}` }));
     assert.equal((await guardarCatalogo((l) => [...muchas, ...l])).status, 200);

@@ -14,12 +14,12 @@
     return n;
   }
 
-  /* Volver al catálogo: si se llegó desde el inicio, "Atrás" devuelve la página tal como estaba. */
+  /* Volver al catálogo: si se llegó desde el inicio o desde /propiedades/, "Atrás" devuelve la página tal como estaba. */
   var volver = $("[data-volver]");
   if (volver) {
     volver.addEventListener("click", function (e) {
       var ref = document.referrer && new URL(document.referrer, location.href);
-      var desdeInicio = ref && ref.origin === location.origin && ref.pathname === "/";
+      var desdeInicio = ref && ref.origin === location.origin && (ref.pathname === "/" || ref.pathname === "/propiedades/");
       if (desdeInicio && history.length > 1 && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
         e.preventDefault();
         history.back();

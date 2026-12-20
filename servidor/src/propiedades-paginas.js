@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { escribir, leerSiExiste } from './archivos.js';
-import { SITIO, escapar, plantillas, rellenar, vista } from './contenido.js';
+import { MAX_ITEMLIST, SITIO, escapar, plantillas, rellenar, vista } from './contenido.js';
 
 const TIPOS = { departamento: 'Departamento', casa: 'Casa', terreno: 'Terreno', parcela: 'Parcela' };
 const ID = /^[a-z0-9-]{1,60}$/;
@@ -105,7 +105,7 @@ function relacionadas(p, todas) {
     .map((o, orden) => ({ o, orden })).sort((a, b) => puntos(b.o) - puntos(a.o) || a.orden - b.orden).slice(0, 3).map((x) => x.o);
   if (!lista.length) return '';
   return `<section class="seccion relacionadas" aria-labelledby="relacionadas-titulo"><div class="catalogo-cabecera"><div><p class="sobretitulo">Sigue explorando</p><h2 id="relacionadas-titulo">Propiedades similares</h2></div>` +
-    '<a class="boton boton-contorno" href="/#propiedades">Ver todo el catálogo</a></div>' +
+    '<a class="boton boton-contorno" href="/propiedades/">Ver todo el catálogo</a></div>' +
     `<ul class="grilla">${lista.map(tarjeta).join('')}</ul></section>`;
 }
 
@@ -135,7 +135,7 @@ function jsonld(p, v, url, imagenes) {
     },
     {
       '@type': 'BreadcrumbList',
-      itemListElement: [['Inicio', SITIO], [v.menu.propiedades, `${SITIO}#propiedades`], [p.titulo, url]]
+      itemListElement: [['Inicio', SITIO], [v.menu.propiedades, absoluta('propiedades/')], [p.titulo, url]]
         .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
     },
   ];
@@ -191,13 +191,40 @@ async function pagina(p, todas, v, sitio, plantilla) {
 }
 
 function mapa(propiedades) {
-  const urls = [SITIO, absoluta('privacidad.html'), ...propiedades.map((p) => absoluta(`propiedades/${p.id}/`))];
+  const urls = [SITIO, absoluta('propiedades/'), absoluta('privacidad.html'), ...propiedades.map((p) => absoluta(`propiedades/${p.id}/`))];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${escapar(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
+}
+
+// Datos propios de /propiedades/ (catálogo completo): título, descripción, y un grafo con CollectionPage, ItemList y migas.
+function catalogoCompleto(propiedades, v) {
+  const url = absoluta('propiedades/');
+  const { ciudad, region } = v.general;
+  const titulo = `Propiedades en venta y arriendo en ${ciudad} | Scala Propiedades`;
+  const descripcion = recortar(`Catálogo completo de Scala Propiedades${propiedades.length ? `: ${propiedades.length} ${propiedades.length === 1 ? 'propiedad' : 'propiedades'}` : ''} en venta y arriendo en ${ciudad} y la ${region}. Casas, departamentos, terrenos y parcelas; filtra por operación, tipo y sector.`, 200);
+  const grafo = [
+    {
+      '@type': 'CollectionPage', '@id': `${url}#pagina`, url, name: titulo, description: descripcion, inLanguage: 'es-CL',
+      isPartOf: { '@id': `${SITIO}#sitio` }, about: { '@id': `${SITIO}#empresa` },
+      mainEntity: { '@id': `${url}#lista` },
+    },
+    ...(propiedades.length ? [{
+      '@type': 'ItemList', '@id': `${url}#lista`, name: 'Todas las propiedades', numberOfItems: propiedades.length,
+      itemListElement: propiedades.slice(0, MAX_ITEMLIST).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluta(`propiedades/${p.id}/`), name: p.titulo })),
+    }] : []),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [['Inicio', SITIO], [v.menu.propiedades, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+    },
+  ];
+  return {
+    url, seoTitulo: titulo, descripcion, total: propiedades.length,
+    jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replace(/</g, '\\u003c'),
+  };
 }
 
 // Devuelve { ruta relativa al sitio → contenido } con todas las páginas de propiedades, el índice de la carpeta y sitemap.xml.
 export async function paginasPropiedades(propiedades, contenido, sitio) {
-  const v = vista(contenido);
+  const v = vista(contenido, propiedades);
   const oculto = contenido.mantenimiento.activo;
   const plantilla = await fs.readFile(path.join(plantillas, oculto ? 'mantenimiento.html' : 'propiedad.html'), 'utf8');
   const salida = {};
@@ -205,7 +232,9 @@ export async function paginasPropiedades(propiedades, contenido, sitio) {
     const { ruta, html } = await pagina(p, propiedades, v, sitio, plantilla);
     salida[ruta] = html;
   }
-  salida['propiedades/index.html'] = rellenar(await fs.readFile(path.join(plantillas, 'propiedades.html'), 'utf8'), [v, v]);
+  // /propiedades/: el catálogo completo (o la página de mantenimiento, como las fichas).
+  const indice = { ...v, cat: catalogoCompleto(propiedades, v) };
+  salida['propiedades/index.html'] = rellenar(await fs.readFile(path.join(plantillas, oculto ? 'mantenimiento.html' : 'propiedades.html'), 'utf8'), [indice, indice]);
   salida['sitemap.xml'] = mapa(propiedades);
   return salida;
 }

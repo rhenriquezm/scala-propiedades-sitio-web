@@ -3,17 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta http-equiv="refresh" content="0; url=/#propiedades">
-  <title>{{general.titulo}}</title>
-  <meta name="robots" content="noindex, follow">
-  <link rel="canonical" href="https://www.scalapropiedades.cl/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{{cat.seoTitulo}}</title>
+  <meta name="description" content="{{cat.descripcion}}">
+  <meta name="theme-color" content="#2b1705">
+  <link rel="canonical" href="{{cat.url}}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scala Propiedades">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="{{cat.seoTitulo}}">
+  <meta property="og:description" content="{{cat.descripcion}}">
+  <meta property="og:url" content="{{cat.url}}">
+  <meta property="og:image" content="https://www.scalapropiedades.cl/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="444">
+  <meta property="og:image:alt" content="Scala Propiedades, venta y arriendo de propiedades en Curicó y el Maule">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{cat.seoTitulo}}">
+  <meta name="twitter:description" content="{{cat.descripcion}}">
+  <meta name="twitter:image" content="https://www.scalapropiedades.cl/assets/img/og.jpg">
+  <script type="application/ld+json">{{{cat.jsonld}}}</script>
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/styles.css">
+  <noscript><link rel="stylesheet" href="/css/sin-js.css"></noscript>
+  <link rel="stylesheet" href="/css/contenido.css">
 </head>
-<body class="sin-js">
-  <main id="contenido" class="seccion contenedor texto">
-    <p><a href="/#propiedades">Ver el catálogo de propiedades</a></p>
+<body class="sin-js pagina-catalogo" data-whatsapp="{{general.whatsapp}}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="/" aria-label="Scala Propiedades, inicio">
+        <img src="/assets/img/logo-escalera.png" alt="" width="213" height="240">
+        <span><strong>SCALA</strong><small>PROPIEDADES</small></span>
+      </a>
+      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icono" aria-hidden="true"></span><span class="menu-texto">Menú</span></button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="/propiedades/" aria-current="page">{{menu.propiedades}}</a></li>
+        <li><a href="/#nosotros">{{menu.nosotros}}</a></li>
+        <li><a href="/#servicios">{{menu.servicios}}</a></li>
+        <li><a href="/#equipo">{{menu.equipo}}</a></li>
+        <li><a class="boton boton-oscuro" href="/#contacto">{{menu.contacto}}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="portada portada-corta">
+      <div class="contenedor portada-contenido">
+        <nav class="migas" aria-label="Migas de pan">
+          <ol>
+            <li><a href="/">Inicio</a></li>
+            <li><span aria-current="page">{{menu.propiedades}}</span></li>
+          </ol>
+        </nav>
+        <h1>Todas las propiedades</h1>
+        <p class="bajada">Venta y arriendo de casas, departamentos, terrenos y parcelas en {{general.ciudad}} y alrededores. Filtra por operación, tipo o sector y abre cada una para ver todos sus detalles.</p>
+      </div>
+    </section>
+
+    <div class="contenedor">
+      <form class="buscador" id="filtros" role="search" aria-label="Buscar propiedades">
+        <div class="buscador-fila">
+          <div class="campo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" name="q" aria-label="Buscar por ciudad, sector o nombre" placeholder="Ciudad, sector o nombre" maxlength="60" autocomplete="off" enterkeyhint="search">
+          </div>
+          <fieldset class="segmentos"><legend class="oculto">Operación</legend><label class="chip"><input type="radio" name="operacion" value="" checked><span>Todas</span></label><label class="chip"><input type="radio" name="operacion" value="venta"><span>Comprar</span></label><label class="chip"><input type="radio" name="operacion" value="arriendo"><span>Arrendar</span></label></fieldset>
+          <button class="boton boton-primario" type="submit">Buscar</button>
+        </div>
+        <fieldset class="chips"><legend class="oculto">Tipo de propiedad</legend><label class="chip"><input type="radio" name="tipo" value="" checked><span>Todo <b data-total=""></b></span></label><label class="chip"><input type="radio" name="tipo" value="departamento"><span>Departamentos <b data-total="departamento"></b></span></label><label class="chip"><input type="radio" name="tipo" value="casa"><span>Casas <b data-total="casa"></b></span></label><label class="chip"><input type="radio" name="tipo" value="terreno"><span>Terrenos <b data-total="terreno"></b></span></label><label class="chip"><input type="radio" name="tipo" value="parcela"><span>Parcelas <b data-total="parcela"></b></span></label></fieldset>
+      </form>
+    </div>
+
+    <section class="seccion contenedor" id="propiedades" data-catalogo="completo" aria-labelledby="catalogo-titulo">
+      <div class="catalogo-cabecera">
+        <div>
+          <p class="sobretitulo">{{catalogo.sobretitulo}}</p>
+          <h2 id="catalogo-titulo">{{catalogo.titulo}}</h2>
+        </div>
+        <div class="catalogo-controles">
+          <p class="conteo" id="conteo" role="status"></p>
+          <button class="limpiar" id="limpiar" type="button" hidden>Limpiar filtros</button>
+          <select name="sector" form="filtros" aria-label="Sector"><option value="">Todos los sectores</option></select>
+          <select name="orden" form="filtros" aria-label="Ordenar"><option value="">Destacadas</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select>
+        </div>
+      </div>
+      <p class="estado" id="cargando" role="status">Cargando propiedades…</p>
+      <ul class="grilla" id="grilla"></ul>
+      <nav class="paginador" id="paginador" aria-label="Páginas de resultados" hidden></nav>
+      <div class="vacio" id="vacio" hidden>
+        <h3>{{catalogo.vacioTitulo}}</h3>
+        <p>{{catalogo.vacioTexto}}</p>
+        <div class="acciones">
+          <button class="boton boton-contorno" id="limpiar-vacio" type="button">Limpiar filtros</button>
+          <a class="boton boton-primario" href="/#contacto">Contactar a un asesor</a>
+        </div>
+      </div>
+      <ul class="catalogo-estatico" id="catalogo-estatico" aria-label="Propiedades publicadas">
+{{#catalogoLista}}        <li><a href="/propiedades/{{id}}/"><strong>{{titulo}}</strong><span>{{operacion}} · {{tipo}} · {{ubicacion}}</span><b>{{precio}}</b></a></li>
+{{/catalogoLista}}      </ul>
+      <noscript><p class="nota-sin-js">Para buscar y filtrar activa JavaScript, o escríbenos a <a href="mailto:{{general.correo}}">{{general.correo}}</a>.</p></noscript>
+    </section>
+
+    <section class="cierre-catalogo">
+      <div class="contenedor">
+        <h2>¿No encuentras lo que buscas?</h2>
+        <p>Cuéntanos qué necesitas y un asesor te ayudará a encontrarlo.</p>
+        <div class="acciones">
+          <a class="boton boton-primario" href="/#contacto">{{menu.contacto}}</a>
+          <a class="boton boton-claro" href="https://wa.me/{{general.whatsapp}}" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <a class="flotante" href="https://wa.me/{{general.whatsapp}}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-4-1z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z"/></svg></a>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>{{general.pie}}</p>
+      <p><a href="/privacidad.html">{{privacidad.enlace}}</a></p>
+    </div>
+  </footer>
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

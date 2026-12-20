@@ -135,7 +135,7 @@ const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).
 
 // Agrega a los datos lo que las plantillas necesitan calculado.
 const TIPOS = { departamento: 'Departamento', casa: 'Casa', terreno: 'Terreno', parcela: 'Parcela' };
-const MAX_ITEMLIST = 50;
+export const MAX_ITEMLIST = 50;
 const pesos = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
 
 // propiedades: el catálogo publicado, para el listado con enlaces reales y el ItemList del inicio.

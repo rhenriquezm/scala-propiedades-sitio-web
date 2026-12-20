@@ -78,7 +78,7 @@
       </form>
     </div>
 
-    <section class="seccion contenedor" id="propiedades">
+    <section class="seccion contenedor" id="propiedades" data-catalogo="inicio">
       <div class="catalogo-cabecera">
         <div>
           <p class="sobretitulo">{{catalogo.sobretitulo}}</p>
@@ -92,7 +92,6 @@
       </div>
       <p class="estado" id="cargando" role="status">Cargando propiedades…</p>
       <ul class="grilla" id="grilla"></ul>
-      <nav class="paginador" id="paginador" aria-label="Páginas de resultados" hidden></nav>
       <div class="vacio" id="vacio" hidden>
         <h3>{{catalogo.vacioTitulo}}</h3>
         <p>{{catalogo.vacioTexto}}</p>
@@ -101,6 +100,7 @@
           <a class="boton boton-primario" href="#contacto">Contactar a un asesor</a>
         </div>
       </div>
+      <p class="ver-todas"><a class="boton boton-primario" id="ver-todas" href="/propiedades/">Ver todas las propiedades</a></p>
       <ul class="catalogo-estatico" id="catalogo-estatico" aria-label="Propiedades publicadas">
 {{#catalogoLista}}        <li><a href="/propiedades/{{id}}/"><strong>{{titulo}}</strong><span>{{operacion}} · {{tipo}} · {{ubicacion}}</span><b>{{precio}}</b></a></li>
 {{/catalogoLista}}      </ul>

@@ -60,7 +60,7 @@ Si el certificado FTPS no coincide con el host, usa `srv3.cpanelhost.cl` como `F
 Cada propiedad se publica en `https://www.scalapropiedades.cl/propiedades/<id>/` como HTML estático
 (`public_html/propiedades/<id>/index.html`) que genera el servidor Node desde `servidor/plantillas/propiedad.html`.
 Apache las entrega como cualquier archivo; un id inexistente cae en el `ErrorDocument 404` (`/404.html`) o, si Passenger
-lo deriva a Node, en el mismo 404. `/propiedades/` redirige al catálogo (`propiedades/index.html` generado).
+lo deriva a Node, en el mismo 404. `/propiedades/` es el catálogo completo (`propiedades/index.html`, generado desde `plantillas/propiedades.html`).
 El servidor las regenera al arrancar y tras cada guardado de catálogo o contenido (también borra las de propiedades
 eliminadas), junto con `sitemap.xml`. Por eso no se suben desde el repositorio. No requiere cambios en el `.htaccess` de cPanel.
 Tras el primer despliegue de esta función, reinicia la app (el workflow ya lo hace) para que se generen las páginas.
