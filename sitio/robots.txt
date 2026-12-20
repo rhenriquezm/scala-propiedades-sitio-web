@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /vista-previa
+
 Sitemap: https://www.scalapropiedades.cl/sitemap.xml

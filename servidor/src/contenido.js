@@ -135,10 +135,18 @@ const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).
 function vista(c) {
   const g = c.general;
   const direccion = `${g.calle}, ${g.ciudad}, ${g.region}`;
+  const sitio = 'https://www.scalapropiedades.cl/';
   const jsonld = {
-    '@context': 'https://schema.org', '@type': 'RealEstateAgent', name: 'Scala Propiedades', url: 'https://www.scalapropiedades.cl/',
-    image: 'https://www.scalapropiedades.cl/assets/img/og.jpg', email: g.correo, telephone: `+${g.whatsapp}`,
-    address: { '@type': 'PostalAddress', streetAddress: g.calle, addressLocality: g.ciudad, addressRegion: g.region, addressCountry: 'CL' },
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['RealEstateAgent', 'LocalBusiness'], '@id': `${sitio}#empresa`, name: 'Scala Propiedades', url: sitio,
+        description: g.descripcion, image: `${sitio}assets/img/og.jpg`, logo: `${sitio}assets/img/logo-escalera.png`,
+        email: g.correo, telephone: `+${g.whatsapp}`, areaServed: ['Curicó', 'Talca', 'Teno', 'San Javier'].map((n) => ({ '@type': 'City', name: n })),
+        address: { '@type': 'PostalAddress', streetAddress: g.calle, addressLocality: g.ciudad, addressRegion: g.region, addressCountry: 'CL' },
+      },
+      { '@type': 'WebSite', '@id': `${sitio}#sitio`, url: sitio, name: 'Scala Propiedades', inLanguage: 'es-CL', publisher: { '@id': `${sitio}#empresa` } },
+    ],
   };
   return {
     ...c,
