@@ -530,3 +530,12 @@ td { padding: 14px 12px; }
 }
 @media (pointer: coarse) { .tabla-usuarios .icono { width: 44px; height: 44px; } }
 @media (hover: none) { .tabla-usuarios tbody tr:hover { background: none; } }
+
+/* Mi cuenta: grupo propio al pie del menú (contraseña y salir) */
+.lateral-cuenta { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .1); display: flex; flex-direction: column; gap: 4px; }
+.lateral-rotulo { margin: 0 0 4px; padding: 0 14px; font: 700 .62rem "Montserrat", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(251, 247, 242, .45); }
+.lateral-cuenta .lateral-item[data-salir] { margin-top: 0; }
+@media (max-width: 1000px) {
+  .lateral-cuenta { display: contents; }
+  .lateral-rotulo { display: none; }
+}
