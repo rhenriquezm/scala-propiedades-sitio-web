@@ -16,7 +16,7 @@ const encabezado = [texto('sobretitulo', 'Sobretítulo', 60), texto('titulo', 'T
 export const ESQUEMA = [
   { id: 'mantenimiento', nombre: 'Modo mantenimiento', campos: [
     { id: 'activo', nombre: 'Ocultar el sitio a los visitantes', tipo: 'casilla' },
-    texto('titulo', 'Título que verán', 80), parrafo('mensaje', 'Mensaje', 300),
+    texto('titulo', 'Título que verán', 80), parrafo('mensaje', 'Mensaje', 300), texto('boton', 'Botón de WhatsApp', 40),
   ] },
   { id: 'general', nombre: 'Datos generales', campos: [
     texto('titulo', 'Título de la página (pestaña y buscadores)', 90),
@@ -27,14 +27,26 @@ export const ESQUEMA = [
     { id: 'telefonos', nombre: 'Teléfonos', tipo: 'lista', elemento: 'Teléfono', max: 6, campos: [texto('numero', 'Número', 20, { tipo: 'telefono' })] },
     texto('pie', 'Texto del pie de página', 120),
   ] },
+  { id: 'menu', nombre: 'Menú de navegación', campos: [
+    texto('propiedades', 'Enlace a propiedades', 30), texto('nosotros', 'Enlace a nosotros', 30), texto('servicios', 'Enlace a servicios', 30),
+    texto('equipo', 'Enlace a equipo', 30), texto('contacto', 'Botón de contacto', 30),
+  ] },
   { id: 'portada', nombre: 'Portada', campos: [
     texto('pildora', 'Etiqueta superior', 60), texto('titulo', 'Título', 80), texto('destacado', 'Final del título, en naranja', 60),
-    parrafo('bajada', 'Texto bajo el título', 240), { id: 'imagen', nombre: 'Imagen de fondo', tipo: 'imagen' },
+    parrafo('bajada', 'Texto bajo el título', 240), texto('botonPrincipal', 'Botón principal', 40), texto('botonSecundario', 'Botón secundario', 40),
+    { id: 'imagen', nombre: 'Imagen de fondo', tipo: 'imagen' },
+  ] },
+  { id: 'catalogo', nombre: 'Catálogo de propiedades', campos: [
+    texto('sobretitulo', 'Sobretítulo', 60), texto('titulo', 'Título', 90),
+    texto('vacioTitulo', 'Título cuando no hay resultados', 90), parrafo('vacioTexto', 'Texto cuando no hay resultados', 200),
+    texto('fichaBoton', 'Botón de WhatsApp en la ficha', 40), texto('fichaNota', 'Nota al pie de la ficha', 120),
   ] },
   { id: 'nosotros', nombre: 'Nosotros', campos: [
     ...encabezado, parrafo('cita', 'Frase destacada', 200), parrafo('texto', 'Texto (deja una línea en blanco entre párrafos)', 2500),
   ] },
-  { id: 'banner', nombre: 'Imagen intermedia', campos: [{ id: 'imagen', nombre: 'Imagen ancha', tipo: 'imagen' }] },
+  { id: 'banner', nombre: 'Imagen intermedia', campos: [
+    { id: 'imagen', nombre: 'Imagen ancha', tipo: 'imagen' }, texto('descripcion', 'Descripción de la imagen (accesibilidad)', 90),
+  ] },
   { id: 'servicios', nombre: 'Servicios', campos: [
     ...encabezado,
     { id: 'lista', nombre: 'Servicios', tipo: 'lista', elemento: 'Servicio', max: 12, campos: [texto('titulo', 'Nombre', 60), parrafo('texto', 'Descripción', 240)] },
@@ -46,7 +58,19 @@ export const ESQUEMA = [
       texto('telefono', 'Teléfono', 20, { tipo: 'telefono', opcional: true }), texto('correo', 'Correo', 120, { tipo: 'correo', opcional: true }),
     ] },
   ] },
-  { id: 'contacto', nombre: 'Contacto', campos: encabezado },
+  { id: 'contacto', nombre: 'Contacto', campos: [
+    ...encabezado,
+    texto('etiquetaOficina', 'Etiqueta de la oficina', 30), texto('etiquetaMapa', 'Enlace al mapa', 40), texto('etiquetaCorreo', 'Etiqueta del correo', 30),
+    texto('etiquetaTelefonos', 'Etiqueta de los teléfonos', 30), texto('botonWhatsapp', 'Botón de envío por WhatsApp', 40),
+    texto('botonCorreo', 'Botón de envío por correo', 40), parrafo('nota', 'Nota bajo el formulario', 240), texto('notaEnlace', 'Enlace a la política de privacidad', 60),
+  ] },
+  { id: 'privacidad', nombre: 'Política de privacidad', campos: [
+    texto('enlace', 'Enlace del pie de página', 40), texto('sobretitulo', 'Sobretítulo', 40), texto('titulo', 'Título', 60),
+    texto('pestana', 'Título de la pestaña', 90), parrafo('descripcion', 'Descripción para buscadores', 200),
+    { id: 'lista', nombre: 'Secciones (después de «Responsable», que se arma con los datos generales)', tipo: 'lista', elemento: 'Sección', max: 12, campos: [
+      texto('titulo', 'Título', 80), parrafo('texto', 'Texto (deja una línea en blanco entre párrafos)', 2500),
+    ] },
+  ] },
 ];
 
 const IMAGEN = /^assets\/img\/(?:portada\.jpg|banner\.jpg|contenido\/u-[0-9a-f]{16}\.jpg)$/;
@@ -104,6 +128,7 @@ function rellenar(plantilla, contexto) {
 }
 
 const enlace = (t) => t.replace(/[^+\d]/g, '');
+const parrafos = (t) => t.split(/\n\s*\n/).map((x) => ({ texto: x.trim() }));
 const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 // Agrega a los datos lo que las plantillas necesitan calculado.
@@ -120,7 +145,8 @@ function vista(c) {
     direccion,
     mapa: encodeURIComponent(`${g.calle.replace(/N[º°]\s*/g, '')}, ${g.ciudad}, Chile`),
     jsonld: JSON.stringify(jsonld).replace(/</g, '\\u003c'),
-    parrafos: c.nosotros.texto.split(/\n\s*\n/).map((t) => ({ texto: t.trim() })),
+    parrafos: parrafos(c.nosotros.texto),
+    privacidad: { ...c.privacidad, lista: c.privacidad.lista.map((x) => ({ ...x, parrafos: parrafos(x.texto) })) },
     telefonos: g.telefonos.map((t, i) => ({ antes: i ? '<br>' : '', texto: t.numero, enlace: enlace(t.numero) })),
     servicios: { ...c.servicios, lista: c.servicios.lista.map((s, i) => ({ ...s, numero: String(i + 1).padStart(2, '0') })) },
     equipo: { ...c.equipo, lista: c.equipo.lista.map((p) => ({
@@ -149,10 +175,11 @@ export async function paginas(contenido, { previa = false } = {}) {
 export function crearContenido({ sitio }, almacen, registrar) {
   let cola = Promise.resolve();
 
-  // Las secciones que aún no se han guardado (instalación nueva o versión anterior) toman el valor inicial.
-  const completar = async (guardado) => ({
-    ...JSON.parse(await fs.readFile(path.join(plantillas, 'contenido-inicial.json'), 'utf8')), ...guardado,
-  });
+  // Lo que aún no se ha guardado (instalación nueva o versión anterior, sin secciones o campos nuevos) toma el valor inicial.
+  const completar = async (guardado) => {
+    const inicial = JSON.parse(await fs.readFile(path.join(plantillas, 'contenido-inicial.json'), 'utf8'));
+    return Object.fromEntries(Object.entries(inicial).map(([id, seccion]) => [id, { ...seccion, ...guardado?.[id] }]));
+  };
   const actual = async () => completar(await almacen.contenido.leer());
 
   async function publicar(contenido) {

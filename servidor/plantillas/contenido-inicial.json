@@ -2,7 +2,8 @@
   "mantenimiento": {
     "activo": false,
     "titulo": "Estamos mejorando nuestro sitio",
-    "mensaje": "Volveremos muy pronto. Mientras tanto, puedes escribirnos y te atenderemos con gusto."
+    "mensaje": "Volveremos muy pronto. Mientras tanto, puedes escribirnos y te atenderemos con gusto.",
+    "boton": "Escribir por WhatsApp"
   },
   "general": {
     "titulo": "Scala Propiedades | Venta y arriendo en Curicó y el Maule",
@@ -30,7 +31,9 @@
     "titulo": "Tu patrimonio merece un",
     "destacado": "trato excepcional",
     "bajada": "Compra, vende o arrienda con un equipo que te acompaña de principio a fin, con profesionalismo, cercanía y respaldo legal.",
-    "imagen": "assets/img/portada.jpg"
+    "imagen": "assets/img/portada.jpg",
+    "botonPrincipal": "Ver propiedades",
+    "botonSecundario": "Quiero vender o arrendar"
   },
   "nosotros": {
     "sobretitulo": "Quiénes somos",
@@ -39,7 +42,8 @@
     "texto": "En Scala Propiedades somos más que un equipo: somos una familia comprometida con acompañar a cada cliente en uno de los momentos más importantes de su vida. Comprar, vender o arrendar una propiedad no es solo un trámite; es una decisión que impacta el patrimonio y el futuro.\n\nPor eso combinamos profesionalismo, exclusividad y cercanía, asegurando que cada etapa del proceso sea clara, segura y confiable.\n\nNuestro equipo te acompaña de principio a fin, escuchando tus necesidades, resolviendo tus dudas y cuidando cada detalle. Nos enfocamos en brindarte una experiencia tranquila y eficiente, optimizando tu tiempo y respaldando cada decisión con asesoría experta.\n\nLa confianza, el compromiso y la atención personalizada son nuestro sello."
   },
   "banner": {
-    "imagen": "assets/img/banner.jpg"
+    "imagen": "assets/img/banner.jpg",
+    "descripcion": "Scala Propiedades"
   },
   "servicios": {
     "lista": [
@@ -100,6 +104,50 @@
   },
   "contacto": {
     "sobretitulo": "Contacto",
-    "titulo": "¿Hablemos de tu próximo paso?"
+    "titulo": "¿Hablemos de tu próximo paso?",
+    "etiquetaOficina": "Oficina",
+    "etiquetaMapa": "Ver en el mapa",
+    "etiquetaCorreo": "Correo",
+    "etiquetaTelefonos": "Teléfonos",
+    "botonWhatsapp": "Enviar por WhatsApp",
+    "botonCorreo": "Enviar por correo",
+    "nota": "Para el envío por correo déjanos un correo o un teléfono. Usamos tus datos solo para responderte.",
+    "notaEnlace": "Revisa nuestra política de privacidad."
+  },
+  "menu": {
+    "propiedades": "Propiedades",
+    "nosotros": "Nosotros",
+    "servicios": "Servicios",
+    "equipo": "Equipo",
+    "contacto": "Contáctanos"
+  },
+  "catalogo": {
+    "sobretitulo": "Catálogo",
+    "titulo": "Propiedades disponibles",
+    "vacioTitulo": "No encontramos propiedades con esos filtros",
+    "vacioTexto": "Prueba con otra búsqueda o cuéntanos qué necesitas.",
+    "fichaBoton": "Consultar por WhatsApp",
+    "fichaNota": "Valores y disponibilidad sujetos a confirmación."
+  },
+  "privacidad": {
+    "enlace": "Política de privacidad",
+    "sobretitulo": "Legal",
+    "titulo": "Política de privacidad",
+    "pestana": "Política de privacidad | Scala Propiedades",
+    "descripcion": "Cómo tratamos tus datos personales en Scala Propiedades.",
+    "lista": [
+      {
+        "titulo": "Qué datos tratamos y para qué",
+        "texto": "Este sitio no usa cookies de seguimiento ni herramientas de analítica. Al presionar «Enviar por correo», tu nombre, correo, teléfono y mensaje llegan a nuestra casilla de contacto; el sitio no los guarda en su base de datos. Al presionar «Enviar por WhatsApp», el mensaje se abre en esa aplicación y solo lo recibimos si tú lo envías. Tu dirección IP se usa momentáneamente para evitar envíos abusivos.\n\nUsamos esos datos únicamente para responder tu consulta y gestionar la compra, venta o arriendo que nos pidas. No los vendemos ni los cedemos para publicidad. Los conservamos solo mientras sea necesario para esos fines o para cumplir obligaciones legales."
+      },
+      {
+        "titulo": "Servicios de terceros",
+        "texto": "WhatsApp, tu proveedor de correo, Google Maps y YouTube tienen sus propias políticas. Los videos se cargan desde el dominio de privacidad mejorada de YouTube y solo cuando presionas «Reproducir». El proveedor de alojamiento puede registrar datos técnicos, como la dirección IP, por seguridad."
+      },
+      {
+        "titulo": "Tus derechos",
+        "texto": "Conforme a la Ley Nº 19.628, modificada por la Ley Nº 21.719, puedes solicitar el acceso, rectificación, supresión, oposición, portabilidad y bloqueo de tus datos escribiendo a contacto@scalapropiedades.cl. También puedes reclamar ante la Agencia de Protección de Datos Personales."
+      }
+    ]
   }
 }

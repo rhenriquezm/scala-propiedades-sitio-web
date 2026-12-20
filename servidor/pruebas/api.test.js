@@ -200,6 +200,31 @@ describe('contenido del sitio', () => {
     assert.equal((await guardar({ contenido, version })).status, 409);
   });
 
+  test('los textos fijos de la página, el menú y la política de privacidad también se editan', async () => {
+    const { contenido, version } = await leer();
+    contenido.menu.contacto = 'Escríbenos';
+    contenido.portada.botonPrincipal = 'Ver el catálogo';
+    contenido.catalogo.vacioTitulo = 'Sin resultados';
+    contenido.catalogo.fichaNota = 'Nota <b>de prueba</b>';
+    contenido.contacto.botonCorreo = 'Mandar correo';
+    contenido.contacto.notaEnlace = 'Ver privacidad';
+    contenido.banner.descripcion = 'Banner editado';
+    contenido.privacidad.lista[0].titulo = 'Datos propios';
+    contenido.privacidad.lista[0].texto = 'Primer párrafo.\n\nSegundo párrafo.';
+    contenido.mantenimiento.boton = 'Hablemos';
+    assert.equal((await guardar({ contenido, version })).status, 200);
+    const html = await home();
+    for (const t of ['>Escríbenos</a>', '>Ver el catálogo</a>', '<h3>Sin resultados</h3>', 'data-ficha-nota="Nota &lt;b&gt;de prueba&lt;/b&gt;"', '>Mandar correo<', '>Ver privacidad</a>', 'alt="Banner editado"']) {
+      assert.ok(html.includes(t), t);
+    }
+    const priv = await (await pedir('/privacidad.html')).text();
+    assert.ok(priv.includes('<h2>Datos propios</h2>') && priv.includes('<p>Segundo párrafo.</p>') && priv.includes('>Escríbenos</a>'));
+    assert.ok(!html.includes('{{') && !priv.includes('{{'));
+    const malo = structuredClone(contenido);
+    malo.menu.contacto = '';
+    assert.equal((await guardar({ contenido: malo, version: (await leer()).version })).status, 400);
+  });
+
   test('cambia la imagen de portada y rechaza datos no válidos', async () => {
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
     const subida = await pedir('/api/contenido/imagenes', { method: 'POST', body: jpg, headers: { 'Content-Type': 'image/jpeg' } });

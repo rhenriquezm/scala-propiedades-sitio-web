@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/contenido.css">
 </head>
-<body class="sin-js" data-whatsapp="{{general.whatsapp}}">
+<body class="sin-js" data-whatsapp="{{general.whatsapp}}" data-ficha-boton="{{catalogo.fichaBoton}}" data-ficha-nota="{{catalogo.fichaNota}}">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <div class="contenedor">
@@ -33,11 +33,11 @@
       <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icono" aria-hidden="true"></span><span class="menu-texto">Menú</span></button>
       <nav class="menu" id="menu" aria-label="Principal">
         <ul>
-        <li><a href="#propiedades">Propiedades</a></li>
-        <li><a href="#nosotros">Nosotros</a></li>
-        <li><a href="#servicios">Servicios</a></li>
-        <li><a href="#equipo">Equipo</a></li>
-        <li><a class="boton boton-oscuro" href="#contacto">Contáctanos</a></li>
+        <li><a href="#propiedades">{{menu.propiedades}}</a></li>
+        <li><a href="#nosotros">{{menu.nosotros}}</a></li>
+        <li><a href="#servicios">{{menu.servicios}}</a></li>
+        <li><a href="#equipo">{{menu.equipo}}</a></li>
+        <li><a class="boton boton-oscuro" href="#contacto">{{menu.contacto}}</a></li>
         </ul>
       </nav>
     </div>
@@ -49,8 +49,8 @@
           <h1>{{portada.titulo}} <em>{{portada.destacado}}</em></h1>
           <p class="bajada">{{portada.bajada}}</p>
           <div class="acciones">
-            <a class="boton boton-primario" href="#propiedades">Ver propiedades</a>
-            <a class="boton boton-claro" href="#contacto">Quiero vender o arrendar</a>
+            <a class="boton boton-primario" href="#propiedades">{{portada.botonPrincipal}}</a>
+            <a class="boton boton-claro" href="#contacto">{{portada.botonSecundario}}</a>
           </div>
       </div>
     </section>
@@ -72,8 +72,8 @@
     <section class="seccion contenedor" id="propiedades">
       <div class="catalogo-cabecera">
         <div>
-          <p class="sobretitulo">Catálogo</p>
-          <h2>Propiedades disponibles</h2>
+          <p class="sobretitulo">{{catalogo.sobretitulo}}</p>
+          <h2>{{catalogo.titulo}}</h2>
         </div>
         <div class="catalogo-controles">
           <p class="conteo" id="conteo" role="status"></p>
@@ -85,8 +85,8 @@
       <ul class="grilla" id="grilla"></ul>
       <nav class="paginador" id="paginador" aria-label="Páginas de resultados" hidden></nav>
       <div class="vacio" id="vacio" hidden>
-        <h3>No encontramos propiedades con esos filtros</h3>
-        <p>Prueba con otra búsqueda o cuéntanos qué necesitas.</p>
+        <h3>{{catalogo.vacioTitulo}}</h3>
+        <p>{{catalogo.vacioTexto}}</p>
         <div class="acciones">
           <button class="boton boton-contorno" id="limpiar-vacio" type="button">Limpiar filtros</button>
           <a class="boton boton-primario" href="#contacto">Contactar a un asesor</a>
@@ -108,7 +108,7 @@
       </div>
     </section>
 
-    <img class="banner" src="{{banner.imagen}}" alt="Scala Propiedades" width="1600" height="592" loading="lazy">
+    <img class="banner" src="{{banner.imagen}}" alt="{{banner.descripcion}}" width="1600" height="592" loading="lazy">
 
     <section class="seccion contenedor" id="servicios">
       <div class="intro">
@@ -144,15 +144,15 @@
           <address>
             <dl class="datos-contacto">
               <div class="dato dato-oficina">
-                <dt>Oficina</dt>
-                <dd><a href="https://www.google.com/maps/search/?api=1&amp;query={{mapa}}" target="_blank" rel="noopener noreferrer">{{direccion}}</a><small>Ver en el mapa</small></dd>
+                <dt>{{contacto.etiquetaOficina}}</dt>
+                <dd><a href="https://www.google.com/maps/search/?api=1&amp;query={{mapa}}" target="_blank" rel="noopener noreferrer">{{direccion}}</a><small>{{contacto.etiquetaMapa}}</small></dd>
               </div>
               <div class="dato dato-correo">
-                <dt>Correo</dt>
+                <dt>{{contacto.etiquetaCorreo}}</dt>
                 <dd><a href="mailto:{{general.correo}}">{{general.correo}}</a></dd>
               </div>
               <div class="dato dato-telefonos">
-                <dt>Teléfonos</dt>
+                <dt>{{contacto.etiquetaTelefonos}}</dt>
                 <dd class="telefonos">{{#telefonos}}{{{antes}}}<a href="tel:{{enlace}}">{{texto}}</a>{{/telefonos}}</dd>
               </div>
             </dl>
@@ -165,10 +165,10 @@
           <label>Teléfono <small class="opcional">(opcional)</small><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
           <label>Mensaje<textarea name="mensaje" rows="4" required maxlength="800" placeholder="¿Qué propiedad te interesa?"></textarea></label>
           <div class="acciones">
-            <button class="boton boton-primario" type="submit" value="whatsapp">Enviar por WhatsApp</button>
-            <button class="boton boton-contorno" type="submit" value="correo">Enviar por correo</button>
+            <button class="boton boton-primario" type="submit" value="whatsapp">{{contacto.botonWhatsapp}}</button>
+            <button class="boton boton-contorno" type="submit" value="correo">{{contacto.botonCorreo}}</button>
           </div>
-          <p class="nota">Para el envío por correo déjanos un correo o un teléfono. Usamos tus datos solo para responderte. Revisa nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+          <p class="nota">{{contacto.nota}} <a href="privacidad.html">{{contacto.notaEnlace}}</a></p>
           <p class="nota" id="estado" role="status" aria-live="polite"></p>
           <noscript><p class="nota">Sin JavaScript, escríbenos a {{general.correo}}.</p></noscript>
         </form>
@@ -186,7 +186,7 @@
   <footer class="pie">
     <div class="contenedor">
       <p>{{general.pie}}</p>
-      <p><a href="privacidad.html">Política de privacidad</a></p>
+      <p><a href="privacidad.html">{{privacidad.enlace}}</a></p>
     </div>
   </footer>
   <script src="js/main.js" defer></script>

@@ -245,10 +245,10 @@
         el("p", { class: "precio", text: precio(p) + (p.uf ? "  ·  UF " + p.uf.toLocaleString("es-CL") : "") }),
         lista,
         el("div", { class: "acciones" }, [
-          el("a", { class: "boton boton-primario", href: enlaceWhatsApp(mensaje), target: "_blank", rel: "noopener noreferrer", text: "Consultar por WhatsApp" }),
+          el("a", { class: "boton boton-primario", href: enlaceWhatsApp(mensaje), target: "_blank", rel: "noopener noreferrer", text: document.body.getAttribute("data-ficha-boton") || "Consultar por WhatsApp" }),
           consultar
         ]),
-        el("p", { class: "nota", text: "Valores y disponibilidad sujetos a confirmación." })
+        el("p", { class: "nota", text: document.body.getAttribute("data-ficha-nota") || "Valores y disponibilidad sujetos a confirmación." })
       ])
     );
     if (!ficha.open) ficha.showModal();
