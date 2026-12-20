@@ -479,3 +479,10 @@ td { padding: 14px 12px; }
   .barra-publicar .barra-acciones { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
 .contenido details.con-error summary::after { order: 2; }
+
+/* Último ingreso: fecha y hora en dos líneas, sin partirse */
+.ingreso { display: grid; gap: 2px; white-space: nowrap; }
+.ingreso strong { font-size: .86rem; font-weight: 600; }
+.ingreso small { font-size: .76rem; color: var(--cafe-suave); font-variant-numeric: tabular-nums; }
+.sin-ingreso { color: var(--cafe-suave); }
+.listado th[scope="col"] { white-space: nowrap; }

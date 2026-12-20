@@ -71,6 +71,16 @@
 
   function nombreDe(u) { return (u.nombre + " " + u.apellido).trim() || u.usuario; }
 
+  // Fecha arriba y hora debajo, en 24 horas, cada una en una sola línea.
+  function ultimoIngreso(iso) {
+    var f = iso ? new Date(iso) : null;
+    if (!f || isNaN(f)) return el("span", { class: "sin-ingreso", text: "Nunca" });
+    return el("time", { class: "ingreso", datetime: f.toISOString() }, [
+      el("strong", { text: f.toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" }).replace(/\./g, "") }),
+      el("small", { text: f.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false }) + " h" })
+    ]);
+  }
+
   function pintar() {
     $("#filas").replaceChildren.apply($("#filas"), cuentas.map(function (u) {
       var propia = u.usuario === yo;
@@ -83,7 +93,7 @@
         el("td", { "data-titulo": "Rol" }, [el("span", { class: "marca-rol " + u.rol, text: u.rol === "admin" ? "Administrador" : "Editor" })]),
         el("td", { "data-titulo": "Teléfono", text: u.telefono || "—" }),
         el("td", { "data-titulo": "Estado" }, [interruptor(u, propia)]),
-        el("td", { "data-titulo": "Último ingreso", text: u.acceso ? new Date(u.acceso).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) : "Nunca" }),
+        el("td", { "data-titulo": "Último ingreso" }, [ultimoIngreso(u.acceso)]),
         el("td", {}, [el("div", { class: "botones-fila" }, [
           boton("✎", "Editar " + nombreDe(u), function () { abrir(u); }),
           boton("🔑", "Cambiar contraseña de " + nombreDe(u), function () { abrirClave(u); }),
