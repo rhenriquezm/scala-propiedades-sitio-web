@@ -57,19 +57,18 @@ jobs:
       # en assets/img/propiedades/. Se excluyen para no pisar lo publicado desde el panel.
       # El .htaccess raíz tampoco se sube: en cPanel contiene el bloque de Passenger que enlaza
       # el dominio con la app Node, y sobrescribirlo deja /api/ sin servicio (404).
-      - name: Definir exclusiones
-        id: excl
+      # Las exclusiones del action no distinguen la raíz: 'index.html' también dejaba fuera
+      # admin/index.html. Por eso se prepara una copia con rsync, que sí ancla las rutas a la raíz.
+      - name: Preparar archivos a subir
         env:
           INCLUIR: ${{ inputs.incluir_generados }}
         run: |
-          {
-            echo 'lista<<EOF'
-            printf '%s\n' '**/.git*' '**/.git*/**' '**/.DS_Store' 'README.md' '_headers' '.htaccess'
-            if [ "$INCLUIR" != "true" ]; then
-              printf '%s\n' 'index.html' 'privacidad.html' 'css/contenido.css' 'assets/img/propiedades/**'
-            fi
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
+          args=(--exclude='.git*' --exclude='.DS_Store' --exclude='/README.md' --exclude='/_headers' --exclude='/.htaccess')
+          if [ "$INCLUIR" != "true" ]; then
+            args+=(--exclude='/index.html' --exclude='/privacidad.html' --exclude='/css/contenido.css' --exclude='/assets/img/propiedades/')
+          fi
+          mkdir -p publicar
+          rsync -a "${args[@]}" sitio/ publicar/
       - name: Subir por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -78,9 +77,8 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || 21 }}
-          local-dir: ./sitio/
+          local-dir: ./publicar/
           server-dir: ${{ vars.FTP_DIR_SITIO || 'public_html/' }}
-          exclude: ${{ steps.excl.outputs.lista }}
 
   desplegar-servidor:
     name: Servidor → scalapropiedades-app
