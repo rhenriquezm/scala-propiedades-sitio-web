@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { escribir, leerSiExiste } from './archivos.js';
 import { ErrorDatos, ErrorVersion, version } from './comun.js';
 
-const plantillas = fileURLToPath(new URL('../plantillas/', import.meta.url));
+export const SITIO = 'https://www.scalapropiedades.cl/';
+export const plantillas = fileURLToPath(new URL('../plantillas/', import.meta.url));
 
 const texto = (id, nombre, max, extra) => ({ id, nombre, tipo: 'texto', max, ...extra });
 const parrafo = (id, nombre, max, extra) => ({ id, nombre, tipo: 'parrafo', max, ...extra });
@@ -117,10 +118,11 @@ export function validar(entrada) {
 }
 
 const imagenes = (c) => [c.portada.imagen, c.banner.imagen];
-const escapar = (v) => String(v).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x]);
+// La llave también se escapa: así un valor nunca puede parecer una {{marca}} al volver a recorrer la plantilla.
+export const escapar = (v) => String(v).replace(/[&<>"'{]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '{': '&#123;' })[x]);
 
 // {{campo}} escapa el valor, {{{campo}}} no; {{#lista}}…{{/lista}} repite.
-function rellenar(plantilla, contexto) {
+export function rellenar(plantilla, contexto) {
   const buscar = (ruta) => ruta.split('.').reduce((o, k) => o?.[k], ruta.split('.')[0] in contexto[0] ? contexto[0] : contexto[1]);
   return plantilla
     .replace(/\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, ruta, dentro) => (buscar(ruta) ?? []).map((x) => rellenar(dentro, [x, contexto[1]])).join(''))
@@ -132,10 +134,10 @@ const parrafos = (t) => t.split(/\n\s*\n/).map((x) => ({ texto: x.trim() }));
 const iniciales = (n) => n.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 // Agrega a los datos lo que las plantillas necesitan calculado.
-function vista(c) {
+export function vista(c) {
   const g = c.general;
   const direccion = `${g.calle}, ${g.ciudad}, ${g.region}`;
-  const sitio = 'https://www.scalapropiedades.cl/';
+  const sitio = SITIO;
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -180,7 +182,8 @@ export async function paginas(contenido, { previa = false } = {}) {
   return salida;
 }
 
-export function crearContenido({ sitio }, almacen, registrar) {
+// alCambiar se llama tras publicar (para regenerar lo que depende del contenido, como las páginas de propiedades).
+export function crearContenido({ sitio }, almacen, registrar, alCambiar) {
   let cola = Promise.resolve();
 
   // Lo que aún no se ha guardado (instalación nueva o versión anterior, sin secciones o campos nuevos) toma el valor inicial.
@@ -234,6 +237,7 @@ export function crearContenido({ sitio }, almacen, registrar) {
         if (version(await completar(guardado)) !== versionEsperada) throw new ErrorVersion('El contenido cambió en otra sesión.');
         await almacen.contenido.escribir(nuevo, version(guardado));
         await publicar(nuevo);
+        await alCambiar?.();
         return { contenido: nuevo, version: version(nuevo) };
       });
       cola = tarea.catch(() => {});

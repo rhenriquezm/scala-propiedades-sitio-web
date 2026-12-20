@@ -53,17 +53,45 @@
   }
 
   var datos = null; // llega desde la API
-  var autoplay = false;
   var POR_PAGINA = 6;
   var pagina = 1;
   var grilla = $("#grilla");
   var conteo = $("#conteo");
   var form = $("#filtros");
-  var ficha = $("#ficha");
-  var origen = null;
+
+  // Enlaces antiguos (#propiedad/<id>): ahora cada propiedad tiene su propia página.
+  var antiguo = /^#propiedad\/([a-z0-9-]+)$/.exec(location.hash);
+  if (antiguo) { location.replace("/propiedades/" + antiguo[1] + "/"); return; }
+
+  // Filtros y página del catálogo, para recuperarlos al volver desde una propiedad.
+  var CLAVE = "scala-catalogo";
+  function guardarEstado(id) {
+    try {
+      sessionStorage.setItem(CLAVE, JSON.stringify({
+        q: form.elements.q.value, operacion: form.elements.operacion.value, tipo: form.elements.tipo.value,
+        orden: form.elements.orden.value, pagina: pagina, id: id || ""
+      }));
+    } catch (e) { /* sin almacenamiento: no se recuerda nada */ }
+  }
+  // Solo vale una vez, y solo si se salió del catálogo a una propiedad.
+  function recuperarEstado() {
+    var e = null;
+    try {
+      e = JSON.parse(sessionStorage.getItem(CLAVE) || "null");
+      sessionStorage.removeItem(CLAVE);
+    } catch (x) { return ""; }
+    if (!e || !e.id) return "";
+    form.elements.q.value = String(e.q || "").slice(0, 60);
+    ["operacion", "tipo"].forEach(function (n) {
+      Array.prototype.forEach.call(form.elements[n], function (r) { r.checked = r.value === e[n]; });
+    });
+    if (["", "asc", "desc"].indexOf(e.orden) !== -1) form.elements.orden.value = e.orden;
+    pagina = Math.max(1, parseInt(e.pagina, 10) || 1);
+    return String(e.id);
+  }
 
   function tarjeta(p) {
-    var enlace = el("a", { class: "tarjeta", href: "#propiedad/" + p.id }, [
+    var enlace = el("a", { class: "tarjeta", href: "/propiedades/" + p.id + "/", "data-id": p.id }, [
       visual(p),
       el("div", { class: "tarjeta-cuerpo" }, [
         el("p", { class: "sobretitulo", text: TIPOS[p.tipo] + " · " + p.ubicacion }),
@@ -131,138 +159,6 @@
     $("#limpiar").hidden = !(q || op || tipo || orden);
   }
 
-  function reproductor(p) {
-    var enlace = "https://youtube.com/shorts/" + encodeURIComponent(p.video);
-    var caja = el("div", { class: "reproductor" });
-    var poster = imagen(p.portada, "", "poster");
-    var externo = { href: enlace, target: "_blank", rel: "noopener noreferrer" };
-
-    if (p.incrusta === false) {
-      externo.class = "abrir";
-      externo["aria-label"] = "Ver el video de " + p.titulo + " en YouTube";
-      caja.appendChild(el("a", externo, [poster, el("span", { class: "play", "aria-hidden": "true" }),
-        el("span", { class: "aviso", text: "Ver en YouTube" })]));
-      return caja;
-    }
-
-    var boton = el("button", { type: "button", class: "abrir", "aria-label": "Reproducir el video de " + p.titulo },
-      [poster, el("span", { class: "play", "aria-hidden": "true" })]);
-    function reproducir() {
-      // YouTube solo se carga si la persona lo pide.
-      caja.replaceChildren(el("iframe", {
-        src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(p.video) + "?autoplay=1&rel=0&playsinline=1",
-        title: "Video: " + p.titulo,
-        allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
-        referrerpolicy: "strict-origin-when-cross-origin",
-        sandbox: "allow-scripts allow-same-origin allow-presentation allow-popups"
-      }));
-    }
-    boton.addEventListener("click", reproducir);
-    caja.appendChild(boton);
-    if (autoplay) reproducir();
-    return caja;
-  }
-
-  // Galería de la ficha: el video (si hay) seguido de las fotos.
-  function galeria(p) {
-    var items = (p.video ? [{ video: true, src: p.portada }] : [])
-      .concat((p.fotos || []).map(function (src) { return { src: src }; }));
-    if (!items.length) return visual(p); // sin material propio: imagen referencial
-
-    var escenario = el("div", { class: "escenario" });
-    var contador = el("span", { class: "contador", "aria-live": "polite" });
-    var miniaturas = el("div", { class: "miniaturas" });
-    var actual = 0;
-
-    function mostrar(i) {
-      actual = (i + items.length) % items.length;
-      var item = items[actual];
-      // Reemplazar el contenido también detiene el video al cambiar de imagen.
-      escenario.replaceChildren(item.video ? reproductor(p)
-        : el("img", { src: item.src, class: "foto", alt: p.titulo + ", imagen " + (actual + 1) + " de " + items.length }));
-      contador.textContent = (actual + 1) + " / " + items.length;
-      Array.prototype.forEach.call(miniaturas.children, function (b, n) {
-        if (n === actual) {
-          b.setAttribute("aria-current", "true");
-          miniaturas.scrollLeft = b.offsetLeft - (miniaturas.clientWidth - b.offsetWidth) / 2;
-        } else b.removeAttribute("aria-current");
-      });
-    }
-
-    var caja = el("div", { class: "galeria" }, [escenario]);
-    if (items.length > 1) {
-      items.forEach(function (item, i) {
-        var b = el("button", { type: "button", class: item.video ? "mini mini-video" : "mini",
-          "aria-label": item.video ? "Ver video" : "Ver imagen " + (i + 1) }, [imagen(item.src, "")]);
-        b.addEventListener("click", function () { mostrar(i); });
-        miniaturas.appendChild(b);
-      });
-      var anterior = el("button", { type: "button", class: "flecha-galeria anterior", "aria-label": "Imagen anterior", text: "‹" });
-      var siguiente = el("button", { type: "button", class: "flecha-galeria siguiente", "aria-label": "Imagen siguiente", text: "›" });
-      anterior.addEventListener("click", function () { mostrar(actual - 1); });
-      siguiente.addEventListener("click", function () { mostrar(actual + 1); });
-
-      var inicioX = null;
-      escenario.addEventListener("touchstart", function (e) { inicioX = e.touches[0].clientX; }, { passive: true });
-      escenario.addEventListener("touchend", function (e) {
-        var dx = inicioX === null ? 0 : e.changedTouches[0].clientX - inicioX;
-        if (Math.abs(dx) > 45) mostrar(actual + (dx < 0 ? 1 : -1));
-        inicioX = null;
-      });
-      caja.replaceChildren(el("div", { class: "visor" }, [escenario, anterior, siguiente, contador]), miniaturas);
-    }
-    mostrar(0);
-    return caja;
-  }
-
-  function abrirFicha(p) {
-    var filas = [["Tipo", TIPOS[p.tipo]], ["Dirección", p.direccion],
-      ["Superficie", p.superficie], ["Dormitorios", p.dormitorios], ["Baños", p.banos]]
-      .concat(p.datos || [])
-      .filter(function (f) { return f[1]; });
-
-    var lista = el("dl", { class: "detalle" });
-    filas.forEach(function (f) {
-      lista.appendChild(el("div", {}, [el("dt", { text: f[0] }), el("dd", { text: String(f[1]) })]));
-    });
-
-    var medio = galeria(p);
-
-    var mensaje = "Hola, me interesa la propiedad \"" + p.titulo + "\" (" + operacion(p).toLowerCase() + ", " + precio(p) + ").";
-    var consultar = el("a", { class: "boton boton-contorno", href: "#contacto", text: "Usar el formulario" });
-    consultar.addEventListener("click", function () {
-      $("#contact-form").elements.mensaje.value = mensaje;
-      origen = null;
-      ficha.close();
-    });
-
-    ficha.classList.toggle("con-video", !!p.video);
-    $("#ficha-contenido").replaceChildren(
-      el("div", { class: "ficha-medio" }, [medio]),
-      el("div", { class: "ficha-cuerpo" }, [
-        el("p", { class: "sobretitulo", text: operacion(p) + " · " + p.ubicacion }),
-        el("h2", { id: "ficha-titulo", text: p.titulo }),
-        el("p", { class: "precio", text: precio(p) + (p.uf ? "  ·  UF " + p.uf.toLocaleString("es-CL") : "") }),
-        lista,
-        el("div", { class: "acciones" }, [
-          el("a", { class: "boton boton-primario", href: enlaceWhatsApp(mensaje), target: "_blank", rel: "noopener noreferrer", text: document.body.getAttribute("data-ficha-boton") || "Consultar por WhatsApp" }),
-          consultar
-        ]),
-        el("p", { class: "nota", text: document.body.getAttribute("data-ficha-nota") || "Valores y disponibilidad sujetos a confirmación." })
-      ])
-    );
-    if (!ficha.open) ficha.showModal();
-    ficha.scrollTop = 0;
-    autoplay = false;
-  }
-
-  function porHash() {
-    var m = /^#propiedad\/([a-z0-9-]+)$/.exec(location.hash);
-    var p = m && datos && datos.filter(function (x) { return x.id === m[1]; })[0];
-    if (p) abrirFicha(p);
-    else if (ficha.open) { origen = null; ficha.close(); }
-  }
-
   if (grilla) {
     form.addEventListener("input", reiniciar);
     // El selector de orden está fuera del <form>, así que sus eventos no llegan a él.
@@ -276,25 +172,11 @@
     $("#limpiar").addEventListener("click", limpiar);
     $("#limpiar-vacio").addEventListener("click", limpiar);
 
+    // Al abrir una propiedad se recuerda el catálogo tal como estaba, para dejarlo igual al volver.
     grilla.addEventListener("click", function (e) {
-      origen = e.target.closest("a");
-      autoplay = !!e.target.closest(".play"); // tocar ▶ reproduce de inmediato
+      var enlace = e.target.closest("a[data-id]");
+      if (enlace) guardarEstado(enlace.getAttribute("data-id"));
     });
-    $("#ficha-cerrar").addEventListener("click", function () { ficha.close(); });
-    ficha.addEventListener("click", function (e) { if (e.target === ficha) ficha.close(); });
-    ficha.addEventListener("close", function () {
-      $("#ficha-contenido").replaceChildren(); // detiene el video
-      if (location.hash.indexOf("#propiedad/") === 0) {
-        history.replaceState(null, "", location.pathname + location.search);
-        if (origen) origen.focus();
-      }
-    });
-    ficha.addEventListener("keydown", function (e) {
-      var boton = e.key === "ArrowLeft" ? ficha.querySelector(".anterior")
-        : e.key === "ArrowRight" ? ficha.querySelector(".siguiente") : null;
-      if (boton) { e.preventDefault(); boton.click(); }
-    });
-    window.addEventListener("hashchange", porHash);
     cargar();
   }
 
@@ -329,14 +211,16 @@
           var tipo = n.getAttribute("data-total");
           n.textContent = datos.filter(function (p) { return !tipo || p.tipo === tipo; }).length;
         });
+        var volver = recuperarEstado();
         filtrar();
-        porHash();
+        var visita = volver && grilla.querySelector('a[data-id="' + volver + '"]');
+        if (visita) { visita.scrollIntoView({ block: "center", behavior: "instant" }); visita.focus({ preventScroll: true }); return; }
         // El catálogo cambia el alto de la página: hay que volver a la sección enlazada.
         var destino = /^#[a-z]+$/.test(location.hash) && $(location.hash);
         if (!destino) return;
-        var volver = function () { destino.scrollIntoView({ behavior: "instant" }); };
-        if (document.readyState === "complete") volver();
-        else window.addEventListener("load", volver);
+        var ir = function () { destino.scrollIntoView({ behavior: "instant" }); };
+        if (document.readyState === "complete") ir();
+        else window.addEventListener("load", ir);
       })
       .catch(function () {
         grilla.replaceChildren();

@@ -71,7 +71,8 @@ export function validar(lista) {
 
 const imagenes = (lista) => new Set(lista.flatMap((p) => [...p.fotos, ...(p.portada ? [p.portada] : [])]));
 
-export function crearCatalogo({ sitio, datos }, almacen) {
+// alCambiar se llama tras cada guardado (regenera las páginas de las propiedades y el mapa del sitio).
+export function crearCatalogo({ sitio, datos }, almacen, alCambiar) {
   const subidas = path.join(sitio, 'assets', 'img', 'propiedades');
   let cola = Promise.resolve(); // los cambios se aplican de a uno
 
@@ -125,6 +126,7 @@ export function crearCatalogo({ sitio, datos }, almacen) {
         }
         await almacen.escribir(nueva, versionEsperada);
         await apartarHuerfanas(nueva);
+        await alCambiar?.();
         return { version: version(nueva), propiedades: nueva };
       });
       cola = tarea.catch(() => {});

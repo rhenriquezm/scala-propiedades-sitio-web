@@ -5,6 +5,7 @@ import { crearContenido } from './contenido.js';
 import { ErrorDatos, ErrorVersion } from './comun.js';
 import { crearCorreo, validarConsulta } from './correo.js';
 import { crearCuentas } from './cuentas.js';
+import { paginasPropiedades, publicarPropiedades } from './propiedades-paginas.js';
 import { cabecerasSeguridad, enviar, resolver } from './estaticos.js';
 import { crearLimitador } from './sesiones.js';
 
@@ -49,8 +50,22 @@ export async function crearApp(config, registrar = console.log) {
     : crearAlmacenArchivos(config);
   const { sesiones } = almacen;
   const cuentas = crearCuentas(config, almacen, registrar);
-  const catalogo = crearCatalogo(config, almacen);
-  const contenido = crearContenido(config, almacen, registrar);
+  // Una página por propiedad y el mapa del sitio: se rehacen al arrancar y cada vez que cambia el catálogo o el contenido.
+  let colaPaginas = Promise.resolve();
+  const regenerar = () => {
+    const tarea = colaPaginas.then(async () => {
+      try {
+        const [{ propiedades }, { contenido: textos }] = await Promise.all([catalogo.leer(), contenido.leer()]);
+        await publicarPropiedades(config.sitio, await paginasPropiedades(propiedades, textos, config.sitio));
+      } catch (e) {
+        registrar(`${new Date().toISOString()} no se pudieron generar las páginas de propiedades: ${e.message}`);
+      }
+    });
+    colaPaginas = tarea;
+    return tarea;
+  };
+  const catalogo = crearCatalogo(config, almacen, regenerar);
+  const contenido = crearContenido(config, almacen, registrar, regenerar);
   const borradores = new Map(); // usuario → vista previa sin publicar (en memoria, 10 minutos)
   const limitador = crearLimitador();
   const correo = crearCorreo(config);
@@ -58,6 +73,7 @@ export async function crearApp(config, registrar = console.log) {
   await catalogo.iniciar();
   await cuentas.iniciar();
   await contenido.iniciar();
+  await regenerar();
 
   const nombreCookie = config.https ? '__Host-scala' : 'scala';
   const cookie = (valor, edad) => `${nombreCookie}=${valor}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${edad}${config.https ? '; Secure' : ''}`;

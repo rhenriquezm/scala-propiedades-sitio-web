@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{{p.seoTitulo}}</title>
+  <meta name="description" content="{{p.descripcion}}">
+  <meta name="theme-color" content="#2b1705">
+  <link rel="canonical" href="{{p.url}}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scala Propiedades">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="{{p.titulo}}">
+  <meta property="og:description" content="{{p.descripcion}}">
+  <meta property="og:url" content="{{p.url}}">
+  <meta property="og:image" content="{{p.imagenOg}}">
+{{#p.anchoOg}}  <meta property="og:image:width" content="{{valor}}">
+{{/p.anchoOg}}{{#p.altoOg}}  <meta property="og:image:height" content="{{valor}}">
+{{/p.altoOg}}  <meta property="og:image:alt" content="{{p.titulo}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{p.titulo}}">
+  <meta name="twitter:description" content="{{p.descripcion}}">
+  <meta name="twitter:image" content="{{p.imagenOg}}">
+  <script type="application/ld+json">{{{jsonld}}}</script>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/contenido.css">
+</head>
+<body class="sin-js pagina-ficha" data-whatsapp="{{general.whatsapp}}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="/" aria-label="Scala Propiedades, inicio">
+        <img src="/assets/img/logo-escalera.png" alt="" width="213" height="240">
+        <span><strong>SCALA</strong><small>PROPIEDADES</small></span>
+      </a>
+      <button class="menu-boton" id="menu-boton" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-icono" aria-hidden="true"></span><span class="menu-texto">Menú</span></button>
+      <nav class="menu" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="/#propiedades" aria-current="page">{{menu.propiedades}}</a></li>
+        <li><a href="/#nosotros">{{menu.nosotros}}</a></li>
+        <li><a href="/#servicios">{{menu.servicios}}</a></li>
+        <li><a href="/#equipo">{{menu.equipo}}</a></li>
+        <li><a class="boton boton-oscuro" href="/#contacto">{{menu.contacto}}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido">
+    <div class="contenedor ficha-pagina">
+      <div class="ficha-barra">
+        <nav class="migas" aria-label="Migas de pan">
+          <ol>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/#propiedades">{{menu.propiedades}}</a></li>
+            <li><span aria-current="page">{{p.titulo}}</span></li>
+          </ol>
+        </nav>
+        <a class="volver" href="/#propiedades" data-volver><span aria-hidden="true">←</span> Volver al catálogo</a>
+      </div>
+
+      <article class="ficha-rejilla">
+        <div class="ficha-galeria">
+{{{p.galeria}}}
+        </div>
+
+        <section class="ficha-resumen" aria-labelledby="ficha-titulo">
+          <p class="sobretitulo"><span class="etiqueta-linea etiqueta-{{p.operacion}}">{{p.operacionTexto}}</span> {{p.tipoNombre}}</p>
+          <h1 id="ficha-titulo">{{p.titulo}}</h1>
+          <p class="ficha-lugar">{{{p.icono}}}<span>{{p.lugar}}</span></p>
+          <p class="ficha-precio">{{p.precioTexto}}<small>{{p.ufTexto}}</small></p>
+          <ul class="claves">
+{{#p.claves}}            <li>{{{icono}}}<span><b>{{valor}}</b> {{etiqueta}}</span></li>
+{{/p.claves}}          </ul>
+          <div class="acciones">
+            <a class="boton boton-primario" href="{{p.whatsapp}}" target="_blank" rel="noopener noreferrer">{{catalogo.fichaBoton}}</a>
+            <a class="boton boton-contorno" href="/#contacto">Escribir por el formulario</a>
+            <button class="boton boton-contorno compartir" type="button" hidden>Compartir</button>
+          </div>
+          <p class="nota" id="compartir-estado" role="status" aria-live="polite"></p>
+          <p class="nota">{{catalogo.fichaNota}}</p>
+        </section>
+
+        <section class="ficha-detalle" aria-labelledby="detalle-titulo">
+          <h2 id="detalle-titulo">Características</h2>
+          <dl class="detalle">
+{{#p.detalle}}            <div><dt>{{etiqueta}}</dt><dd>{{valor}}</dd></div>
+{{/p.detalle}}          </dl>
+        </section>
+      </article>
+
+{{{p.relacionadas}}}
+    </div>
+  </main>
+
+  <div class="barra-contacto">
+    <p><small>{{p.operacionTexto}}</small><strong>{{p.precioTexto}}</strong></p>
+    <a class="boton boton-primario" href="{{p.whatsapp}}" target="_blank" rel="noopener noreferrer">{{catalogo.fichaBoton}}</a>
+  </div>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>{{general.pie}}</p>
+      <p><a href="/privacidad.html">{{privacidad.enlace}}</a></p>
+    </div>
+  </footer>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/propiedad.js" defer></script>
+</body>
+</html>

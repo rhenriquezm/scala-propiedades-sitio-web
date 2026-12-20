@@ -16,7 +16,7 @@ El sistema tiene dos mitades que viven en el mismo hosting cPanel:
 | **Servidor** | `servidor/` → `scalapropiedades-app/` (Node 24 bajo Passenger) | API REST, cuentas y sesiones, validación, generación de páginas, envío de correo. |
 | **Panel de administración** | `sitio/admin/` (HTML/JS estático) | Interfaz para editar propiedades, contenido y usuarios. Habla con la API. |
 | **Base de datos** | MySQL / MariaDB del hosting | Propiedades, contenido, cuentas, sesiones y respaldos. |
-| **Plantillas** | `servidor/plantillas/` | Diseño de `index.html` y `privacidad.html`; el servidor las rellena con el contenido. |
+| **Plantillas** | `servidor/plantillas/` | Diseño de `index.html`, `privacidad.html` y `propiedad.html`; el servidor las rellena con el contenido. |
 
 ### Quién habla con quién
 
@@ -57,10 +57,13 @@ El sistema tiene dos mitades que viven en el mismo hosting cPanel:
    que dibuja los formularios del panel. Qué se acepta y qué largo máximo tiene vive en un solo lugar.
 4. Dentro de una transacción compara la versión: si otra persona publicó antes responde **409** y no pisa nada.
 5. Inserta una fila nueva en `contenido` (la última es la vigente; se conservan 30 anteriores).
-6. Regenera `index.html`, `privacidad.html` y `css/contenido.css` desde `plantillas/`.
+6. Regenera `index.html`, `privacidad.html` y `css/contenido.css` desde `plantillas/`, y las páginas de propiedades (ver abajo).
 
 El catálogo de propiedades funciona igual (`PUT /api/propiedades` con versión), pero guarda en la tabla
-`propiedades` y deja una copia previa en `respaldos`. Las fotos se suben a `POST /api/fotos` y quedan como
+`propiedades` y deja una copia previa en `respaldos`. Cada guardado del catálogo (o del contenido) regenera `propiedades/<id>/index.html` (una página indexable por propiedad,
+con SEO, JSON-LD y propiedades similares), borra las de propiedades eliminadas y reescribe `sitemap.xml`
+(`servidor/src/propiedades-paginas.js`, plantilla `plantillas/propiedad.html`). También ocurre al arrancar.
+Las fotos se suben a `POST /api/fotos` y quedan como
 archivos en `assets/img/propiedades/`; la base solo guarda la ruta.
 
 ## 3. Autenticación, sesiones y roles
@@ -131,7 +134,7 @@ desde `sitio/js/data.js`; después la marca en `estado` evita reimportar.
   sitio, archivos obligatorios y ausencia de secretos versionados.
 - Un push a `main` corre **Deploy**: repite CI, detecta qué carpeta cambió y sube por FTPS solo las diferencias.
 - No se suben los archivos que el panel genera o guarda en producción (`index.html`, `privacidad.html`,
-  `css/contenido.css`, fotos de propiedades) ni el `.htaccess` raíz, que administra cPanel.
+  `css/contenido.css`, `propiedades/`, `sitemap.xml`, fotos de propiedades) ni el `.htaccess` raíz, que administra cPanel.
 - Tras subir `servidor/` se actualiza `tmp/restart.txt` y Passenger reinicia la app. Si cambió
   `package.json`/`package-lock.json`, hay que ejecutar **Run NPM Install** en cPanel.
 

@@ -214,9 +214,11 @@ describe('contenido del sitio', () => {
     contenido.mantenimiento.boton = 'Hablemos';
     assert.equal((await guardar({ contenido, version })).status, 200);
     const html = await home();
-    for (const t of ['>Escríbenos</a>', '>Ver el catálogo</a>', '<h3>Sin resultados</h3>', 'data-ficha-nota="Nota &lt;b&gt;de prueba&lt;/b&gt;"', '>Mandar correo<', '>Ver privacidad</a>', 'alt="Banner editado"']) {
+    for (const t of ['>Escríbenos</a>', '>Ver el catálogo</a>', '<h3>Sin resultados</h3>', '>Mandar correo<', '>Ver privacidad</a>', 'alt="Banner editado"']) {
       assert.ok(html.includes(t), t);
     }
+    const ficha = await (await pedir('/propiedades/depto-altos-de-boldo/')).text();
+    assert.ok(ficha.includes('Nota &lt;b&gt;de prueba&lt;/b&gt;') && !ficha.includes('<b>de prueba</b>'));
     const priv = await (await pedir('/privacidad.html')).text();
     assert.ok(priv.includes('<h2>Datos propios</h2>') && priv.includes('<p>Segundo párrafo.</p>') && priv.includes('>Escríbenos</a>'));
     assert.ok(!html.includes('{{') && !priv.includes('{{'));
@@ -278,6 +280,73 @@ describe('formulario de contacto', () => {
     assert.equal(recibidos.length, 1);
     for (let i = 0; i < 4; i++) assert.equal((await enviar(consulta)).status, 200);
     assert.equal((await enviar(consulta)).status, 429);
+  });
+});
+
+describe('páginas de propiedades', () => {
+  const pagina = async (id) => fetch(`${base}/propiedades/${id}/`);
+  const guardarCatalogo = async (cambiar) => {
+    const { version, propiedades } = await catalogo();
+    return pedir('/api/propiedades', { method: 'PUT', body: { version, propiedades: cambiar(propiedades) } });
+  };
+
+  test('cada propiedad tiene su página con SEO, datos y enlaces propios', async () => {
+    const { propiedades } = await catalogo();
+    const p = propiedades.find((x) => x.id === 'depto-altos-de-boldo');
+    const r = await pagina(p.id);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type'), /text\/html/);
+    const html = await r.text();
+    for (const t of [`<h1 id="ficha-titulo">${p.titulo}</h1>`, '$82.000.000', 'En venta', `rel="canonical" href="https://www.scalapropiedades.cl/propiedades/${p.id}/"`,
+      'property="og:image" content="https://www.scalapropiedades.cl/assets/img/propiedades/', '"@type":"RealEstateListing"', '"priceCurrency":"CLP"', '"@type":"BreadcrumbList"',
+      'aria-label="Migas de pan"', 'href="https://wa.me/', 'src="/js/propiedad.js"']) assert.ok(html.includes(t), t);
+    assert.ok(!html.includes('{{') && !html.includes('<script>alert'));
+    assert.match(html, /<title>[^<]*Curicó[^<]*<\/title>/);
+    // El catálogo del inicio enlaza a la página, no a una vista dentro del inicio.
+    assert.ok(!(await (await pedir('/')).text()).includes('id="ficha"'));
+  });
+
+  test('un id inexistente responde 404', async () => {
+    assert.equal((await pagina('no-existe')).status, 404);
+    assert.equal((await pagina('..%2f..%2fservidor')).status, 404);
+  });
+
+  test('el mapa del sitio lista las propiedades', async () => {
+    const xml = await (await pedir('/sitemap.xml')).text();
+    const { propiedades } = await catalogo();
+    for (const p of propiedades) assert.ok(xml.includes(`<loc>https://www.scalapropiedades.cl/propiedades/${p.id}/</loc>`), p.id);
+    assert.ok(xml.includes('<loc>https://www.scalapropiedades.cl/</loc>'));
+  });
+
+  test('al guardar el catálogo se crean, actualizan y borran las páginas, escapando el HTML', async () => {
+    const nueva = { id: 'casa-xss', operacion: 'arriendo', tipo: 'casa', titulo: '<img src=x onerror=alert(1)> {{{general.correo}}}', ubicacion: 'Teno & Co', precio: 450000, uf: 12, dormitorios: 2, datos: [['Nota', '<script>1</script>']] };
+    assert.equal((await guardarCatalogo((l) => [nueva, ...l])).status, 200);
+    const html = await (await pagina('casa-xss')).text();
+    assert.ok(!html.includes('<img src=x') && !html.includes('<script>1') && html.includes('&lt;img src=x'), 'escapa los datos');
+    assert.ok(html.includes('&#123;&#123;&#123;general.correo') && html.includes('Teno &amp; Co') && html.includes('UF 12'));
+    assert.ok((await (await pedir('/sitemap.xml')).text()).includes('/propiedades/casa-xss/'));
+    // Las páginas de otras propiedades enlazan a esta como parecida.
+
+    assert.equal((await guardarCatalogo((l) => l.filter((x) => x.id !== 'casa-xss'))).status, 200);
+    assert.equal((await pagina('casa-xss')).status, 404);
+    await assert.rejects(fs.access(path.join(sitio, 'propiedades', 'casa-xss')));
+    assert.ok(!(await (await pedir('/sitemap.xml')).text()).includes('casa-xss'));
+  });
+
+  test('al publicar el contenido se actualizan las páginas, y el modo mantenimiento las oculta', async () => {
+    const { contenido, version } = await (await pedir('/api/contenido')).json();
+    contenido.catalogo.fichaBoton = 'Hablemos por WhatsApp';
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version } })).status, 200);
+    assert.ok((await (await pagina('depto-altos-de-boldo')).text()).includes('>Hablemos por WhatsApp</a>'));
+
+    contenido.mantenimiento.activo = true;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version: (await (await pedir('/api/contenido')).json()).version } })).status, 200);
+    const oculta = await (await pagina('depto-altos-de-boldo')).text();
+    assert.ok(oculta.includes('class="mantenimiento"') && !oculta.includes('ficha-resumen'));
+    const { version: v2 } = await (await pedir('/api/contenido')).json();
+    contenido.mantenimiento.activo = false;
+    assert.equal((await pedir('/api/contenido', { method: 'PUT', body: { contenido, version: v2 } })).status, 200);
+    assert.ok((await (await pagina('depto-altos-de-boldo')).text()).includes('ficha-resumen'));
   });
 });
 

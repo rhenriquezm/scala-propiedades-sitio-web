@@ -11,7 +11,7 @@ on:
         options: [auto, sitio, servidor, ambos]
         default: auto
       incluir_generados:
-        description: "Subir también archivos generados por el panel (index.html, privacidad.html, contenido.css, fotos). Solo para la primera vez o para restaurar."
+        description: "Subir también archivos generados por el panel (index.html, privacidad.html, contenido.css, propiedades/, sitemap.xml, fotos). Solo para la primera vez o para restaurar."
         type: boolean
         default: false
 
@@ -53,7 +53,7 @@ jobs:
     environment: produccion
     steps:
       - uses: actions/checkout@v4
-      # El panel regenera index.html, privacidad.html y css/contenido.css, y guarda las fotos
+      # El servidor regenera index.html, privacidad.html, css/contenido.css, propiedades/<id>/index.html y sitemap.xml, y guarda las fotos
       # en assets/img/propiedades/. Se excluyen para no pisar lo publicado desde el panel.
       # El .htaccess raíz tampoco se sube: en cPanel contiene el bloque de Passenger que enlaza
       # el dominio con la app Node, y sobrescribirlo deja /api/ sin servicio (404).
@@ -65,7 +65,7 @@ jobs:
         run: |
           args=(--exclude='.git*' --exclude='.DS_Store' --exclude='/README.md' --exclude='/_headers' --exclude='/.htaccess')
           if [ "$INCLUIR" != "true" ]; then
-            args+=(--exclude='/index.html' --exclude='/privacidad.html' --exclude='/css/contenido.css' --exclude='/assets/img/propiedades/')
+            args+=(--exclude='/index.html' --exclude='/privacidad.html' --exclude='/css/contenido.css' --exclude='/propiedades/' --exclude='/sitemap.xml' --exclude='/assets/img/propiedades/')
           fi
           mkdir -p publicar
           rsync -a "${args[@]}" sitio/ publicar/

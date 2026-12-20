@@ -12,8 +12,8 @@ Despliegue por FTP (FTP-Deploy-Action): sube solo diferencias, guarda su estado 
 
 ### Qué NO se sube (para no pisar lo que el panel genera en producción)
 
-Sitio: `index.html`, `privacidad.html`, `css/contenido.css` y `assets/img/propiedades/**` los
-regenera/guarda el servidor Node desde el panel. Los cambios de diseño van en
+Sitio: `index.html`, `privacidad.html`, `css/contenido.css`, `propiedades/**` (una página por propiedad), `sitemap.xml` y
+`assets/img/propiedades/**` los regenera/guarda el servidor Node (al arrancar y al guardar desde el panel). Los cambios de diseño van en
 `servidor/plantillas/` y se reflejan al reiniciar la app.
 
 `.htaccess` (raíz de `public_html/`): lo administra cPanel (bloque de Passenger de la app Node). Si cambias `sitio/.htaccess`, copia las reglas a mano debajo de ese bloque. El de `admin/` sí se despliega.
@@ -54,3 +54,13 @@ Si el certificado FTPS no coincide con el host, usa `srv3.cpanelhost.cl` como `F
 - Nunca pegues contraseñas en chats, issues o commits. Si ya se compartió una, **cámbiala en cPanel** y actualiza el secret.
 - Considera crear una cuenta FTP dedicada en cPanel limitada a `public_html` y `scalapropiedades-app`.
 - `servidor/.env` y `servidor/datos/` están en `.gitignore`.
+
+## Páginas de propiedades
+
+Cada propiedad se publica en `https://www.scalapropiedades.cl/propiedades/<id>/` como HTML estático
+(`public_html/propiedades/<id>/index.html`) que genera el servidor Node desde `servidor/plantillas/propiedad.html`.
+Apache las entrega como cualquier archivo; un id inexistente cae en el `ErrorDocument 404` (`/404.html`) o, si Passenger
+lo deriva a Node, en el mismo 404. `/propiedades/` redirige al catálogo (`propiedades/index.html` generado).
+El servidor las regenera al arrancar y tras cada guardado de catálogo o contenido (también borra las de propiedades
+eliminadas), junto con `sitemap.xml`. Por eso no se suben desde el repositorio. No requiere cambios en el `.htaccess` de cPanel.
+Tras el primer despliegue de esta función, reinicia la app (el workflow ya lo hace) para que se generen las páginas.
