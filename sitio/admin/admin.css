@@ -453,12 +453,16 @@ td { padding: 14px 12px; }
 .barra-publicar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 calc(-1 * clamp(16px, 3.4vw, 44px)) 18px; padding: 10px clamp(16px, 3.4vw, 44px); background: rgba(251, 247, 242, .95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linea, var(--borde)); }
 .barra-publicar #estado { margin: 0; font-size: .86rem; font-weight: 600; color: var(--cafe-suave); }
 .barra-publicar #estado.pendiente { color: var(--naranja-texto); font-weight: 700; }
-.indice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
-.indice a, .indice button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--borde); border-radius: 999px; background: var(--blanco); color: var(--cafe); font: 600 .78rem "Montserrat", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.indice a:hover, .indice button:hover { border-color: var(--naranja); color: var(--naranja-texto); }
-.indice a.con-error { border-color: #a32200; color: #a32200; }
-.indice .todo { margin-left: auto; display: flex; gap: 8px; }
-.indice .todo button { border-style: dashed; background: transparent; }
+.indice { margin-bottom: 20px; padding: 14px 18px 16px; border: 1px solid var(--borde); border-radius: 16px; background: var(--blanco); }
+.indice-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-bottom: 10px; }
+.indice-titulo { margin: 0; font: 700 .72rem "Montserrat", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cafe-suave); }
+.indice .todo { display: flex; gap: 16px; }
+.indice .todo button { padding: 4px 0; border: 0; background: none; color: var(--naranja-texto); font: 700 .78rem "Montserrat", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.indice .todo button:hover { color: var(--cafe); }
+.indice-enlaces { display: flex; flex-wrap: wrap; gap: 8px; }
+.indice-enlaces a { padding: 6px 14px; border: 1px solid transparent; border-radius: 999px; background: #f4ede4; color: var(--cafe); font: 600 .78rem "Montserrat", system-ui, sans-serif; text-decoration: none; }
+.indice-enlaces a:hover { border-color: var(--naranja); color: var(--naranja-texto); background: #fff; }
+.indice-enlaces a.con-error { border-color: #a32200; background: #fbe6e0; color: #a32200; }
 .contenido .grupo { margin: 18px 0 0; font: 700 .72rem "Montserrat", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cafe-suave); }
 .contenido .grupo:first-child { margin-top: 0; }
 .contenido details { scroll-margin-top: 90px; }
@@ -473,6 +477,5 @@ td { padding: 14px 12px; }
 .contenido [aria-invalid="true"] { border-color: #a32200 !important; box-shadow: 0 0 0 3px rgba(163, 34, 0, .12); }
 @media (max-width: 760px) {
   .barra-publicar .barra-acciones { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .indice .todo { margin-left: 0; width: 100%; }
 }
 .contenido details.con-error summary::after { order: 2; }
